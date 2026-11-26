@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# 비밀값
+.env
+.env.local
+.env_home
+
+# 사내 전용 어댑터 / 반출 불가 데이터
+**/office_*
+recordings/
+debug_images/
+logs/
+
+.DS_Store
+
+# 로컬 전용 문서 (public repo 에 올리지 않음)
+README.md
+CLAUDE.md
