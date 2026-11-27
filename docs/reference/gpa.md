@@ -6,7 +6,7 @@
 | 발표 | arXiv 2604.01676 (cs.CV, 교차 cs.AI·cs.SE). v1 2026-04-02, v2 2026-04-04. PDF 머리말 날짜는 2026-04-07 |
 | 링크 | https://arxiv.org/abs/2604.01676 · 프로젝트 https://www.salesforceairesearch.com/gpa · detector https://huggingface.co/Salesforce/GPA-GUI-Detector |
 | 성격 | 프리프린트. 저자 스스로 "proof of concept project for research" 라고 적음. 검증은 데스크톱 과제 16개 파일럿 1건 |
-| 읽은 범위 | v2 PDF 전문 (본문 1~5절, 부록 A~D, 20쪽). 프로젝트 페이지와 detector 모델 카드는 읽지 않음 |
+| 읽은 범위 | v2 PDF 전문 (본문 1\~5절, 부록 A\~D, 20쪽). 프로젝트 페이지와 detector 모델 카드는 읽지 않음 |
 
 ## 한 줄 요약
 

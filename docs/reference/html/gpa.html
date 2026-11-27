@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPA</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# GPA: Learning GUI Process Automation from Demonstrations\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Zirui Zhao, Jun Hao Liew, Yan Yang, Wenzhuo Yang, Ziyang Luo, Doyen Sahoo, Silvio Savarese, Junnan Li / Salesforce AI Research |\n| 발표 | arXiv 2604.01676 (cs.CV, 교차 cs.AI·cs.SE). v1 2026-04-02, v2 2026-04-04. PDF 머리말 날짜는 2026-04-07 |\n| 링크 | https://arxiv.org/abs/2604.01676 · 프로젝트 https://www.salesforceairesearch.com/gpa · detector https://huggingface.co/Salesforce/GPA-GUI-Detector |\n| 성격 | 프리프린트. 저자 스스로 \"proof of concept project for research\" 라고 적음. 검증은 데스크톱 과제 16개 파일럿 1건 |\n| 읽은 범위 | v2 PDF 전문 (본문 1\\~5절, 부록 A\\~D, 20쪽). 프로젝트 페이지와 detector 모델 카드는 읽지 않음 |\n\n## 한 줄 요약\n\n시연 1회를 \"대상 요소 + 주변 요소\" 그래프로 저장해 두는 VLM 없는 record-and-replay 시스템이다.\n재생할 때는 현재 화면의 UI 그래프에서 같은 요소를 외형 유사도와 이웃과의 기하 관계로 다시 찾는데\n모호하면 Sequential Monte Carlo 를 쓰고 신뢰도가 임계값을 넘을 때만 실행한다.\n\n## 풀려는 문제\n\n- **전통 RPA**: 개발자가 selector(HTML 태그, 접근성 ID)와 예외 처리를 직접 짜야 하고, 레이아웃이나\n  해상도가 조금만 바뀌어도 좌표·메타데이터 규칙이 깨진다.\n- **VLM 기반 GUI agent**: 유연하지만 비결정적이다. 같은 지시가 실행마다 다른 행동열을 낼 수 있어\n  감사·제약·예측이 어렵고, 단계마다 추론을 해서 느리며, 스크린샷을 외부 API 로 보낸다.\n\n논문이 세운 가정은 두 가지다(2.1절).\n\n1. 가까이 있는 UI 요소들은 창 크기가 바뀌거나 조금 재배치돼도 **서로의 상대 배치를 유지**한다.\n2. 대상 요소 자체가 모양이 바뀌거나 detector 가 놓치더라도, **주변 요소 일부는 안정적으로 남아**\n   기하 추론의 근거가 된다.\n\n즉 grounding 을 \"설명문에서 대상을 추론\"하는 문제가 아니라 \"시연 때 본 그 요소가 지금 화면 어디에\n있나\"라는 **위치 추정(localization)** 문제로 좁힌다.\n\n## 방법론\n\n두 단계다. 시연 단계에서 workflow template 을 만들고, 실행 단계에서 단계마다 대상을 다시 찾아 실행한다.\n\n```mermaid\nflowchart TD\n    subgraph DEMO[\"시연 단계 - 1회\"]\n        R[\"사용자 조작 녹화<br/>스크린샷 + 행동 쌍 = keyframe\"] --> P[\"UI Parser<br/>아이콘 detector + OCR + IconCLIP\"]\n        P --> G[\"UI graph<br/>노드: bbox, 텍스트, 아이콘 임베딩<br/>엣지: kNN\"]\n        G --> S[\"step subgraph<br/>클릭 좌표의 대상 노드 + 이웃 노드\"]\n        S --> L[\"LLM 후처리<br/>단계 설명, 변수 추출, 이름\"]\n        L --> T[\"workflow template<br/>workflow.yaml + metadata.json + steps_data.json\"]\n    end\n    subgraph EXEC[\"실행 단계 - 단계마다\"]\n        O[\"관측: 스크린샷 + 창 메타데이터\"] --> P2[\"UI Parser\"]\n        P2 --> G2[\"현재 화면 UI graph\"]\n        G2 --> M[\"대상 검색<br/>직접 매칭 또는 SMC\"]\n        M --> C[\"readiness: 신뢰도 C\"]\n        C --> F[\"FSM<br/>실행 / 재시도 / 실패\"]\n        F --> A[\"로컬에서 행동 실행\"]\n        A --> O\n    end\n    T --> M\n```\n\n위쪽 상자는 한 번만 도는 빌드 경로이고 아래쪽은 단계 수만큼 도는 루프다. 실행 루프 안에는 LLM/VLM\n호출이 없다. LLM 은 빌드 때 단계 설명과 변수 추출에만 쓰인다.\n\n### 1. UI graph (2.1절, 부록 B.1)\n\n스크린샷 한 장을 그래프 `G = (V, E)` 로 바꾼다.\n\n1. **요소 추출**: 아이콘은 OmniParser 를 fine-tune 한 detector, 텍스트는 OCR. 검출된 요소 하나가 노드 하나.\n2. **특징 계산**: 각 노드에 IconCLIP(ViT-B-32) 임베딩을 붙인다. 노드에는 bbox `b_v`, OCR 텍스트 `t_v`,\n   아이콘 임베딩 `e_v` 가 들어 있다.\n3. **엣지**: 요소 중심 좌표 기준 k-최근접 이웃으로 연결한다. 본문은 \"보통 k = 5\", 부록 D 의 예시\n   메타데이터는 `knn_k: 8` 이다. 엣지는 의미 관계가 아니라 공간적 근접만 뜻한다.\n\n**노드 유사도**(부록 B.2)는 종류에 따라 다르다.\n\n- 텍스트 요소: `s = 0.9 * s_text + 0.1 * cos(e_d, e_c)`. `s_text` 는 RapidFuzz 의 Levenshtein 비율이고,\n  짧은 문자열일수록 OCR 오류를 더 봐주는 길이 적응형 허용치를 쓴다.\n- 아이콘·이미지 요소: `s = cos(e_d, e_c)` 만.\n\n### 2. 시연과 workflow 빌드 (2.2절)\n\n- 녹화기가 (스크린샷, 행동) 쌍을 keyframe 으로 잡는다. 백그라운드 스레드가 keyframe 이 들어오는 대로\n  UI graph 로 파싱하므로 녹화가 끝나면 바로 컴파일할 수 있다.\n- 단계마다 **녹화된 클릭 좌표에 있는 요소**를 대상 노드로 잡고, kNN 그래프를 따라가 이웃 노드를 골라\n  step subgraph 를 만든다.\n- scroll 다음 단계는 스크롤 컨테이너 바깥을 마스킹한 뒤 노드를 매칭한다. 이웃이 스크롤 영역 안에서만\n  뽑히게 하려는 것이다.\n- 녹화가 끝나면 LLM 이 전체 단계열을 보고 자연어 설명, 파라미터화할 필드(폼 값, 검색어 등)를 typed\n  변수로 추출하고, workflow 이름/제목을 만든다.\n\n산출물(부록 D)은 파일 세 개다.\n\n| 파일 | 내용 |\n| --- | --- |\n| `workflow.yaml` | id, 이름, 설명, `variable_values`, 단계 목록(`Click on Compose button`, `Type text: {{subject}}`, `Press hotkey: cmd + s` 같은 설명 + 단계 UUID) |\n| `metadata.json` | 변수 이름/기본값/설명, `scale_factor`, parser 설정(`vision_feature: iconclip`, `ui_extractors`), `knn_k` |\n| `steps_data.json` | 단계 UUID 별 `action_type`, `step_subgraph`(대상 노드 id, `image_size`, `click_coordinates`, 노드 목록 `pos`/`icon_emb` 512차원/`text_emb` 384차원/`attrs`, kNN 링크, `window_bounds`, `scale_factor`, `offset_x/y`), `pause_duration`, `active_app_name` |\n\n### 3. 대상 검색: 빠른 경로 -> SMC (2.3절, 부록 A)\n\n```mermaid\nflowchart TD\n    A[\"시연 대상 노드 v_t 와<br/>현재 그래프 노드들의 유사도 순위\"] --> B{\"최고 점수 s1 이 0.9 초과<br/>그리고 정규화 엔트로피 H 가 0.5 미만\"}\n    B -- 예 --> D[\"직접 매칭: 최상위 후보 채택\"]\n    B -- 아니오 --> E[\"시연 그래프의 각 노드마다<br/>현재 화면 후보 집합 C_v 구성\"]\n    E --> F[\"입자 초기화<br/>상위 K 개 이웃-후보 매칭을 대상 위치로 역투영 + 가우시안 jitter\"]\n    F --> G[\"tempered SMC<br/>beta 0 에서 1 로: 재가중, 재샘플, MH 재활성화\"]\n    G --> H[\"가장 조밀한 입자 군집의 평균 = 예측 클릭점\"]\n    D --> I[\"신뢰도 C = 우도 신뢰도 x 공간 신뢰도\"]\n    H --> I\n    I --> J{\"C 가 임계값 초과\"}\n    J -- 예 --> K[\"행동 실행\"]\n    J -- 아니오 --> N[\"1초 대기 후 재관측, 재시도<br/>예산 소진 시 FAILED\"]\n```\n\n마름모 두 개가 게이트다. 첫 번째는 \"비싼 SMC 를 돌릴지\", 두 번째는 \"실행할지\"를 정한다. 직접 매칭이\n채택된 뒤 신뢰도 C 가 어떻게 계산되는지는 본문에 따로 적혀 있지 않다. 다이어그램에서는 같은 게이트로\n합쳐 그렸다.\n\n**(a) 빠른 경로의 모호성 판정** (부록 A.2). 상위 k 개 후보 점수 `s1 >= s2 >= ... >= sk` 에 온도 `τ` 의\nsoftmax 를 걸어 `p_j` 를 만들고 정규화 엔트로피를 구한다.\n\n```\nH = -(1 / log k_eff) * Σ p_j log p_j,    k_eff = max(p_j > 0.01 인 후보 수, 2)\n```\n\n- `k_eff` 로 정규화하는 이유: 의미 없는 꼬리 후보가 분모를 키워 모호한 상위 2개가 \"명확\"으로 통과하는\n  것을 막는다.\n- 논문 예시(τ = 0.02): `[0.95, 0.40, 0.30]` -> H ≈ 0.00, `[0.92, 0.90, 0.30]` -> H ≈ 0.84,\n  `[0.85, 0.84, 0.83, 0.82]` -> H ≈ 0.90.\n- 단순 점수차 `s1 - s2 > Δ` 대신 엔트로피를 쓰는 이유: 경쟁 후보가 몇 개인지, 점수 수준이 어떤지를\n  함께 반영한다.\n- 직접 매칭 조건은 둘 다: `s1 > s_min`(기본 0.9) **그리고** `H < H_thr`(기본 0.5).\n\n**(b) 추정 대상** (2.1절). 잠재 변수 `θ = [x, y, sx, sy]`. `(x, y)` 는 현재 화면의 대상 위치,\n`(sx, sy)` 는 시연 화면 대비 가로/세로 배율. 구하려는 것은 사후분포 `p(θ | Z) ∝ p(Z | θ) p(θ)`.\n\n**(c) 우도** (식 2, 3). 시연 그래프에서 이웃 i 의 대상 기준 변위 `r_i = c_i^demo - t^demo` 를 미리 구해\n둔다. 가설 θ 에서 이웃 i 가 있어야 할 위치는 `ĉ_i(θ) = [x, y] + [sx * r_ix, sy * r_iy]` 다.\n\n```\np(Z_v | θ) = p_miss + max over c in C_v [ w_app(v, c) * N(p_c | ĉ_v(θ), σ_v² I) ]\nlog p(Z | θ) + log p(θ) = Σ_v w_loc(v) * log p(Z_v | θ) + log p(sx) + log p(sy)\n```\n\n- `C_v`: 노드 v 의 현재 화면 후보(텍스트가 있으면 텍스트 매칭, 없으면 아이콘 임베딩 유사도로 거른다).\n- `w_app`: 외형 유사도. `N(...)`: 후보 중심 `p_c` 가 예상 위치에 얼마나 가까운지.\n- `p_miss`: 노드가 없거나 매칭 안 될 가능성에 주는 질량. 이웃 하나가 사라져도 전체 우도가 0 이 되지 않는다.\n- 후보 하나를 미리 확정하지 않고 노드마다 최선의 후보를 그때그때 골라 대응 관계의 모호성을 유지한다.\n\n논문 Figure 3 의 예: 똑같이 생긴 체크박스가 여러 개라 대상 단독 우도는 모든 체크박스에서 높다.\n옆의 \"Edit\" 텍스트 같은 이웃 우도를 곱하면 한 곳만 남는다.\n\n**(d) 세 가지 적응형 파라미터**\n\n| 항목 | 식 | 의미 |\n| --- | --- | --- |\n| locality weight (A.1) | `w_loc(i) = exp(-‖v_i‖² / (2 σ_loc²))`, `σ_loc = clamp(1.06 * σ̂ * n^(-1/5), σ_min, σ_max)`, `σ̂` = 대상에서 이웃까지의 RMS 거리 | 가까운 이웃을 더 믿는다. Silverman 규칙으로 조밀한 UI 는 좁게(예: 20개 노드, σ̂≈70px -> σ_loc≈41px), 듬성한 UI 는 넓게(3개 노드, σ̂≈500px -> ≈425px). 노드 2개 미만이면 1000px 고정, 하한 σ_min = 30px |\n| 기하 허용 오차 (B.3) | `σ_i = σ_base + α * d_i + β * min(w_i, h_i)` | 대상에서 멀수록, 요소가 클수록 위치 오차를 더 허용 |\n| scale prior (B.3) | 축마다 `p(s) = w * LogNormal(s; 0, σ_s) + (1 - w) * LogNormal(s; μ, σ_s)`, `μ_x = log(W_live / W_demo)`, `μ_y = log(H_live / H_demo)` | \"크기 안 바뀜(s=1)\"과 \"창 크기 비율만큼 비례 확대\" 두 봉우리. 세로축은 더 좁은 σ. `(sx, sy)` 에 hard bound |\n\n**(e) tempered SMC** (부록 A.4, Algorithm 1). 사후분포가 뾰족하고 다봉이라 직접 샘플링하지 않고\n`π_β(θ) ∝ p(Z | θ)^β * p(θ)` 를 β = 0(prior) 에서 1(posterior) 로 서서히 올린다.\n\n1. 입자 N 개 초기화: 상위 K 개 이웃-후보 매칭을 대상 위치 제안으로 역투영하고 가우시안 jitter 를 준다.\n   제안이 없으면 화면 전체에서 균등하게 뽑는다.\n2. 다음 `β_{s+1}` 을 유효 표본 크기(ESS) 목표에 맞춰 적응적으로 고른다(Δβ 상한 선택).\n3. 증분 재가중 `w ∝ w * p(Z | θ)^(β_{s+1} - β_s)` -> 정규화 -> 재샘플.\n4. 각 입자에 Metropolis-Hastings L 스텝(대칭 가우시안 랜덤 워크). 스텝 크기는 현재 입자 퍼짐에 비례하고\n   intensity 계수로 조절한다. β < 1 동안은 intensity 를 줄여 모으고, β = 1 에 닿으면 바닥값을 두고 리셋해\n   남은 소군집이 합쳐지게 한다.\n5. 신뢰도가 `c_min` 을 넘거나, β = 1 이고 신뢰도가 안정되면 조기 종료.\n6. (선택) β = 1 에서 재샘플 + MH 를 몇 번 더 돌려 수렴을 조인다.\n7. 출력: 격자 기반 군집화로 찾은 **가장 조밀한 입자 군집의 평균** `t̂`.\n\n논문은 우도 계산과 SMC 반복이 벡터화되어 0.2초 미만이라고 적는다.\n\n### 4. Readiness: 신뢰도 게이트 (2.3절, 부록 A.3)\n\n`C = p̃(Z | θ) × C_spatial`. 두 값을 **곱한다**.\n\n- **우도 신뢰도** `p̃(Z | θ)`: 예측 위치가 이웃 관측을 얼마나 잘 설명하나. 노드별로\n  `c_v = clip((log p_match,v - log p_miss) / (log p_best_sim,v - log p_miss), 0, 1)` 를 구해 `w_loc`\n  가중 평균한다. `p_match` 는 기하+외형 최고 점수, `p_best_sim` 은 기하가 완벽했을 때의 외형 상한이다.\n  최선 후보의 외형이 missing 기준선보다 낮으면 `c_v = 0`.\n- **공간 신뢰도** `C_spatial = 1 - exp(-r² / (2 σ̄²))`: 입자들이 한 점에 모였나. `σ̄² = tr(Σ) / 2`\n  (입자 위치의 가중 공분산), 허용 반경 `r = r_base + α * σ_loc` (`r_base` = 50px, α = 0.2).\n  예: σ̄ ≈ 5px 이면 ≈ 1.0, σ̄ ≈ 100px (r = 50) 이면 ≈ 0.12.\n\n곱으로 묶는 이유는 두 실패 유형을 각각 잡기 위해서다. 이웃은 잘 맞는데 입자가 여러 봉우리에 흩어진\n경우(모호함)와, 입자는 한 점에 모였는데 이웃이 안 맞는 경우(확신에 찬 오답) 모두 C 가 낮아진다.\n\n### 5. 실행 제어 FSM 과 precheck (2.3절, 부록 C)\n\n- 단계마다 `EXECUTE`(화면 파싱, readiness 확인, 행동 후보 생성) -> `DECIDE` 를 오간다. `DECIDE` 의\n  결과는 셋: 단계 완료 / 1초 대기 후 재관측해 재시도 / 재시도 예산 소진으로 실패. 남은 단계가 없으면\n  `DONE`.\n- **scroll-to-find 단계**(뒤 단계의 대상이 화면 밖이라 스크롤하는 단계)만 분기가 하나 더 있다. 대상이\n  이미 보이면 스크롤을 건너뛴다. 안 보이면 스크롤 행동의 readiness 를 확인해 실행하고 다음 반복에서\n  다시 평가한다.\n- **precheck 파이프라인**: 행동을 보내고 화면이 안정되기를 기다리는 동안 백그라운드 스레드가 직전\n  관측으로 N+1(선택적으로 N+2) 단계를 미리 처리한다. 새 관측이 왔을 때 미리 구한 결과의 신뢰도가\n  충분하면 그대로 쓰고, 아니면 버리고 새 관측으로 다시 처리한다.\n\n## 실험과 수치\n\n설정(3절): 데스크톱 GUI 과제 16개 파일럿. 과제는 시연 단계 수로 simple / hard 로 나눈다. 비교군은\nGemini computer-use agent(`gemini-3-pro`, 초록에서는 \"Gemini 3 Pro (with CUA tools)\")이며, 같은 시연\n영상을 텍스트로 바꿔 받아 단계마다 자기회귀로 행동한다. 측정한 것은 wall-clock 실행 시간과 성공률이다.\n\n과제 구성: simple 은 이메일 초안, 이메일에서 영수증 내려받기, 공과금 영수증 내려받고 세기, 항공편\n검색, 항공편 예약. hard 는 Google Calendar 일정, 일정 + 이메일 초안, 항공편 검색 + 예약, Agentforce\n과제 2개, 경비 청구(영수증 조회 유무 각 1개), SAP ERP 폼 입력 2개, HR workflow 2개(면접 일정, 지원자\n정보 입력).\n\n| 난이도 | 평균 시연 단계 | GPA 성공률 | GPA 시간(s) | Gemini 성공률 | Gemini 시간(s) | 시간 배율(계산) |\n| --- | --- | --- | --- | --- | --- | --- |\n| Simple | 10.80 | 100% | 17.84 | 93.2% | 210.66 | 11.8x |\n| Hard | 27.27 | 100% | 40.96 | 87.64% | 383.24 | 9.4x |\n| 전체 | 22.13 | 100% | 33.74 | 89.38% | 329.31 | 9.8x |\n\n출처는 Table 2. \"시간 배율\" 열은 표의 두 시간을 나눈 값으로 논문에는 \"roughly 10×\" 로만 적혀 있다.\n난이도별 과제 수는 표에 없다. 본문이 나열한 과제 이름을 세면 simple 5개, hard 11개이고, 이 비율로\n가중 평균하면 표의 전체 행(22.13 / 33.74 / 329.31 / 89.38)과 맞는다.\n\n그 밖에 본문이 적은 수치: SMC 우도 계산 + 반복이 0.2초 미만(2.3절). 단계당 처리 시간은 \"밀리초에서\n수 초\" 로만 서술(3절).\n\n## 한계와 주의\n\n**저자가 밝힌 것** (5절)\n\n- record-and-replay 일 뿐 추론·판단 능력이 없다. 녹화된 대로만 실행한다. 예: 달력 위젯에서 날짜를\n  고르려면 현재 표시된 달을 보고 몇 번 넘길지 판단해야 하는데 GPA 는 못 한다. 녹화 때와 같은 날짜를\n  고를 때만 동작한다.\n- workflow 가 UI 변경으로 낡았을 때의 self-healing, 도구 호출의 전제조건(precondition) 추적은 향후\n  과제로 남겼다.\n- 실험은 \"pilot-scale\" 이라고 스스로 적는다.\n\n**읽으면서 보인 것**\n\n- 과제는 16개이고 과제당 시행 횟수는 적혀 있지 않다. Gemini 성공률 93.2% 는 5개 과제의 단순 비율로 나올 수 없는\n  값이라 반복 시행이나 부분 점수를 쓴 것으로 보이지만 논문에 설명이 없다. 분산도 없다.\n- GPA 100% 가 어떤 조건에서 나온 것인지 불명확하다. 재생 화면이 시연과 달랐는지(창 크기 변경,\n  레이아웃 변화, 변수 값 교체 여부)가 실험 절에 없다. 핵심 주장인 \"재배율·검출 누락에 강건함\"을\n  직접 재는 실험, SMC 유무 ablation, 빠른 경로와 SMC 의 사용 비율, 재시도 횟수 통계가 모두 없다.\n- 비교가 대칭이 아니다. GPA 는 그 과제를 시연한 workflow 를 그대로 재생하고, 기준선은 같은 시연을\n  텍스트로 받아 매 단계 추론한다. \"10배\"는 \"모델 호출이 없는 재생 대 매 단계 원격 호출\"의 차이이지\n  grounding 품질의 차이가 아니다.\n- 서론의 기여 항목은 신뢰도 게이트가 \"pre-computed null distribution\" 과 통계적 calibration 을 쓴다고\n  하지만, 본문과 부록 A.3 에는 null distribution 의 설명이 없다. 실행 임계값 자체도 숫자가 없다.\n- 공개되지 않은 값이 많다: 입자 수 N, MH 스텝 수 L, `p_miss`, `σ_base`/α/β, scale prior 의 w 와 σ_s,\n  softmax 온도 τ 의 기본값(예시만 0.02), 재시도 예산, 실행 임계값.\n- 본문과 예시의 불일치: kNN k 가 본문 \"보통 5\", 예시 8. 예시 메타데이터에는 `text_feature: sentence_e5`\n  와 384차원 `text_emb` 가 있는데 본문 유사도 식은 fuzzy 문자열 + IconCLIP 뿐이다.\n- 예시 설정의 `ocrmac_detector`, `cmd + s`, `active_app_name: Dock` 으로 보아 실험 환경은 macOS 로\n  추정된다. 논문에는 OS 가 명시돼 있지 않다. Windows 렌더링에서 detector·OCR 성능이 어떤지는 알 수 없다.\n- \"fully local\" 은 실행 단계에 대한 서술이다. 빌드 단계의 LLM(변수 추출)이 어디서 도는지는 적혀 있지 않다.\n- 행동 후 결과 검증이 따로 없다. 다음 단계의 readiness 가 사실상 유일한 사후 확인이다.\n\n## arc-engine 에 주는 시사점\n\n조사 문서는 GPA 를 \"검증된 경로는 결정론적으로 재생\" 계열의 근거로 인용했고, 그 방향은 원문과 맞다.\n아래는 계약에 하나씩 대응시켜 본 것이다.\n\n**가져올 수 있는 것**\n\n- **모호성 게이트를 \"결정적 단계 -> VLM 1회\" 경계의 판정식으로.** `s1 > 0.9` 그리고 정규화 엔트로피\n  `H < 0.5` 이면 모델 없이 진행하고 아니면 다음 수단으로 넘긴다. 이 2단 조건은 그대로 쓸 수 있는\n  순수 함수다. `k_eff` 정규화까지 포함해 템플릿/CV 후보 점수에 바로 적용해 볼 수 있다.\n- **신뢰도를 \"증거 품질 × 위치 합의\" 곱으로.** 계약의 \"VLM 답이 낮은 CV 점수를 덮지 않는다\"와 같은\n  방향이다. 한쪽이 높아도 다른 쪽이 낮으면 실행하지 않는다.\n- **step 에 이웃 요소를 같이 저장.** workflow.json 의 클릭 단계에 대상 crop 뿐 아니라 주변 텍스트/아이콘의\n  상대 변위를 적어 두면, 창 크기가 바뀌었을 때 이웃 변위로 대상 위치를 예측할 수 있다. 다만 arc-engine\n  에는 아이콘 detector 가 없으므로 OCR 텍스트 이웃만으로 시작하는 것이 현실적이다.\n- **scale prior 의 두 봉우리**(그대로 / 창 크기 비율)는 image -> screen 좌표의 DPI scale 보정과 별개로,\n  \"녹화 프레임 -> 현재 프레임\" 사이의 배율 가설로 쓸 수 있다. 창 이동·혼합 DPI 에서 어떻게 동작하는지는 사내 확인 필요.\n- **미충족 시 재관측 후 재시도, 예산 소진 시 명시적 실패.** GPA 의 재시도는 \"실행 전 readiness 재확인\"\n  이지 같은 클릭의 반복이 아니다. \"클릭 후 기대 화면이 안 나오면 자동 재시도하지 말고 다시 관측\"\n  계약과 충돌하지 않는다.\n- **precheck**: 입력 후 화면이 안정되기를 기다리는 동안 다음 단계의 CV 를 미리 돌리면 latency 를\n  줄일 수 있다. 나중에 검토할 만하지만 지금 필요하지는 않다.\n\n**안 맞는 것**\n\n- **녹화 가정이 다르다.** GPA 는 녹화기가 (스크린샷, 행동, 클릭 좌표)를 직접 잡는다. arc-engine 은\n  엔지니어가 녹화 PC 밖에서 조작할 수 있어 증거가 프레임뿐이고, 클릭 좌표 자체를 프레임에서 추정해야\n  한다. GPA 의 \"클릭 좌표에 있는 요소 = 대상\" 단계는 그대로 못 쓰고, 조작을 특정 못 한 단계는 \"검토\n  대기\"로 두는 규칙이 그 앞에 있어야 한다.\n- **같은 라벨이 여러 컨트롤에 걸리는 경우.** GPA 는 이웃 문맥으로 구분해 클릭한다. 동일한 체크박스 예가 그렇다.\n  계약은 \"같은 라벨이 여러 컨트롤에 걸리면 클릭하지 않는다\"이다. 이웃 문맥으로 유일해진 경우를\n  허용할지는 계약을 바꾸는 결정이므로 벤치로 오클릭 후보 수를 잰 뒤에 정할 일이다.\n- **사후 확인이 없다.** arc-engine 은 단계마다 기대 결과를 적고 OCR 로 확인한다. GPA 는 이 부분에서\n  배울 것이 없다.\n- **판단이 필요한 단계**(날짜 선택 등)는 GPA 가 스스로 범위 밖이라고 한다. arc-engine 에서는 이 지점이\n  VLM 1회 호출이 들어갈 자리다.\n- **의존성 비용.** fine-tune 된 detector + IconCLIP + OCR 스택을 통째로 들이는 것은 지금 단계에서 과하다.\n  full SMC 도 마찬가지다. 후보 수가 적은 고정 화면에서는 \"이웃 변위로 예측 위치 계산 -> 그 주변에서\n  CV 매칭\" 정도의 단순판으로 먼저 측정해 보고, 다봉 모호성이 실제로 문제될 때 SMC 를 검토한다.\n- 수치(100%, 약 10배)는 16개 파일럿, macOS 추정 환경, 비대칭 비교에서 나온 값이라 그대로 기대치로\n  쓰지 않는다.\n\n## 확인하지 못한 것\n\n- 프로젝트 페이지와 Hugging Face detector 모델 카드(학습 데이터, 정확도). 읽지 않았다.\n- 코드 공개 여부. 논문에는 detector 모델 링크만 있다.\n- 실행 임계값, 재시도 예산, 입자 수 등 위 \"공개되지 않은 값\" 전부.\n- \"pre-computed null distribution\" 의 내용.\n- 과제당 시행 횟수와 Gemini 성공률의 산출 방식, 실험 OS.\n- 빌드 단계 LLM 의 종류와 실행 위치.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

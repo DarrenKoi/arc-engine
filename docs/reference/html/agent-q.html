@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Q</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Pranav Putta, Edmund Mills, Naman Garg, Sumeet Motwani, Divyansh Garg (The AGI Company / MultiOn), Chelsea Finn, Rafael Rafailov (Stanford University) |\n| 발표 | arXiv 2408.07199 v1, 2024년 8월 13일 |\n| 링크 | https://arxiv.org/abs/2408.07199 |\n| 성격 | 프리프린트(동료심사 표기 없음). 검증은 시뮬레이션 쇼핑 환경 WebShop(테스트 1,087 과제)과 실제 예약 사이트 OpenTable 한 곳. OpenTable 평가 과제 수는 본문에 없다 |\n| 읽은 범위 | PDF v1 전문(본문 1\\~7절, 참고문헌)을 텍스트로 추출해 읽음. 부록은 없다. Figure 3·6 의 막대 값은 그림 자체가 아니라 캡션과 본문 서술로만 확인 |\n\n## 한 줄 요약\n\n웹 agent 가 MCTS 로 여러 행동 가지를 실제로 실행해 본다. 같은 LLM 이 매긴 행동 순위(self-critique)와 탐색 결과의 성공률을 섞어 \"이 화면에서는 이 행동이 저 행동보다 낫다\"는 선호 쌍을 만든다. 그 쌍으로 DPO 미세조정을 해서 탐색 없이도 잘하는 정책을 얻는다. 추론 때 MCTS 를 다시 돌리면 더 오른다.\n\n## 풀려는 문제\n\n- LLM 을 프롬프트로만 agent 로 쓰면 기반 모델의 추론 능력이 상한이 된다. 전문가 시연으로 지도 미세조정을 하면 오류가 누적되고 탐색 데이터가 부족하다.\n- 웹 과제는 보상이 끝에서만 나온다(성공 1 / 실패 0). 긴 궤적에서 한 번의 실수가 전체를 실패로 만들기 때문에 어느 단계가 잘못이었는지 가르는 credit assignment 가 어렵다.\n- 4절의 예비 실험에서 본 구체적 실패: 결과만 보고 학습한 DPO 정책은 WebShop 검색 결과의 첫 페이지에서만 탐욕적으로 고르고 \"[NEXT]\", \"[PREV]\" 로 페이지를 넘기지 않는다. 탐색이 약하다.\n- 가정: 환경에서 행동을 되돌릴 수 있고(rollback), 많은 온라인 상호작용을 감당할 수 있다. 저자들은 이 가정이 실제 사이트에서 항상 성립하지는 않는다고 서론에서 밝힌다.\n\n## 방법론\n\n### 0. 용어\n\n- **POMDP**: 상태를 직접 못 보고 관측만 받는 의사결정 문제. 여기서 관측은 사용자 지시와 웹 페이지의 HTML DOM 이다. 보상은 끝에서 1/0, 할인율은 1.\n- **MCTS**: 선택 -> 확장 -> 시뮬레이션 -> 역전파를 반복해 탐색 트리를 키우는 알고리즘.\n- **UCB1**: 평균 가치가 높은 가지와 덜 방문한 가지 사이의 균형을 잡는 선택 규칙.\n- **DPO (Direct Preference Optimization)**: \"응답 a_w 가 a_l 보다 낫다\"는 쌍만으로 정책을 미세조정하는 오프라인 방법. 온라인 롤아웃이 필요 없다.\n- **RFT (Reinforced Fine-Tuning)**: 성공한 궤적만 걸러서 지도 미세조정하는 방법. 이 논문에서는 비교 기준선이다.\n\n### 1. agent 의 입출력 (3.1절)\n\n입력은 시스템 프롬프트, 실행 이력, 현재 관측(DOM), 사용자 목표다. 한 단계의 \"행동\"은 네 부분의 합성이다.\n\n| 부분 | 언제 | 내용 |\n| --- | --- | --- |\n| plan | 첫 단계만 | 자연어로 쓴 순차 계획 |\n| thought | 매 단계 | 추론 |\n| environment action | 매 단계 | 실제 브라우저 명령. 환경에 닿는 유일한 부분 |\n| explanation | 매 단계 | 방금 낸 명령의 설명 |\n\nOpenTable 실험의 브라우저 명령은 `CLICK [ID]`, `GOTO [URL]`, `TYPE [ID] [TEXT]`, `SUBMIT [ID]`, `CLEAR [ID]`, `SCROLL [UP/DOWN]`, `ASK USER HELP` 이다.\n\n이력 표현이 핵심 설계다. DOM 이 수십만 토큰이 될 수 있어 지난 관측을 모두 넣지 않고 `h_t = (a_1, ..., a_{t-1}, o_t)`, 즉 **지금까지의 행동들과 현재 화면만** 넣는다. thought 와 explanation 이 지난 화면을 대신하는 내적 독백 역할을 한다. 학습할 때는 네 부분 모두의 로그 우도를 더해 최적화한다(추론 부분을 낮게 가중하지 않는다).\n\n### 2. 웹 페이지 위의 MCTS (5.1절)\n\n노드는 \"행동 이력 요약 + 현재 페이지의 DOM\"이고 간선은 합성 행동이다. 바둑과 달리 행동 공간이 자유 형식이라, 각 노드에서 기반 LLM 으로 K 개의 후보 행동을 샘플링해 가지로 삼는다.\n\n```mermaid\nflowchart TD\n    A[\"루트: 과제 지시 + 시작 페이지\"] --> B[\"선택: 루트에서 리프까지 UCB1 최대인 자식을 따라 내려감\"]\n    B --> C[\"확장: 정책 LLM 이 후보 행동 K 개 샘플링, Q 는 0 으로 초기화\"]\n    C --> D[\"자기평가: 같은 기반 LLM 이 critic 으로서 K 개를 순위 매김\"]\n    D --> E[\"선택한 행동을 브라우저에서 실행 -> 새 페이지가 새 노드\"]\n    E --> F[\"롤아웃: 현재 정책으로 종료 상태까지 계속 진행\"]\n    F --> G[\"보상 R: 성공 1 / 실패 0\"]\n    G --> H[\"역전파: 리프에서 루트까지 Q 와 N 갱신\"]\n    H --> I{\"반복 예산 남음?\"}\n    I -- 예 --> B\n    I -- 아니오 --> J[\"롤아웃 궤적과 행동 우도를 replay buffer 에 저장\"]\n```\n\n읽는 법: 한 바퀴가 \"가지 하나를 끝까지 실행해 본 결과\"다. 가치 평가는 두 군데서 들어온다. 확장 직후 critic 의 순위(과정 감독)와 롤아웃 끝의 1/0 보상(결과 감독)이다. 루프를 빠져나온 트리는 추론 시에는 행동 선택에, 학습 시에는 선호 쌍의 재료로 쓰인다.\n\n단계별 세부:\n\n1. **선택.** 수식 (7): `a* = argmax_a [ Q(h_t, a) + c_exp * sqrt( log N(h_t) / (1 + N(h_{t+1})) ) ]`. `N(h_t)` 는 부모 방문 수, `N(h_{t+1})` 는 그 행동으로 가는 자식의 방문 수, `c_exp` 는 탐색 상수다.\n2. **확장과 자기평가.** 새 노드에서 K 개 행동을 뽑고, 기반 LLM 에게 \"사용자 과제를 끝내는 데 얼마나 도움이 될지\"로 순위를 매기게 한다. 한 번에 전체 순위를 받지 않고 가장 좋은 것 하나를 고르게 한 뒤 목록에서 빼고 다시 묻기를 반복해 전체 순위를 얻는다. 웹 환경이 중간 보상을 주지 않기 때문에 이 순위가 단계 수준의 감독 신호가 된다. critic 은 정책과 같은 기반 모델로 초기화하고 학습 중 고정한다.\n3. **시뮬레이션(롤아웃).** 선택한 행동을 실제 브라우저에서 실행해 새 페이지에 도달하고, 거기서부터 현재 정책으로 종료 상태까지 진행한다. 학습된 가치 함수로 리프를 평가하지 않고 실제로 끝까지 가 본다.\n4. **역전파.** 수식 (8): `Q <- (Q * N + R) / (N + 1)`, `N <- N + 1` 을 리프에서 루트 방향으로 적용한다. Q 는 그 상태-행동을 지나간 롤아웃의 평균 성공률이다.\n\nOpenTable 에서 R 은 프로그램으로 잴 수 없어 **GPT-4-V 평가기**가 매긴다. 입력은 축약한 실행 이력과 최종 화면 스크린샷이고, (1) 날짜·시간, (2) 인원, (3) 사용자 정보 입력, (4) 예약 완료 클릭의 네 조건이 모두 맞으면 1 이다. LLaMA 70B 로도 해 봤지만 사람 검증 기준으로 시각 입력이 있는 쪽이 분류 정확도가 높았다고 한다.\n\n### 3. 탐색 결과를 선호 쌍으로 바꾸기 (5.2절)\n\n각 노드에서 두 가치를 섞는다. 수식 (10):\n\n```\nQ(h_t, a_i) = alpha * Q_mcts(h_t, a_i) + (1 - alpha) * Q_critic(h_t, a_i)\n```\n\n- `Q_mcts`: 역전파로 쌓인 경험적 평균(결과 기반).\n- `Q_critic`: critic 이 매긴 순위에서 나온 가치 추정(과정 기반). 저자들은 순위가 암묵적 가치 함수에서 나온다고 해석한다.\n\n같은 노드의 자식 쌍마다 `|Q(h_t, a_w) - Q(h_t, a_l)| > theta_threshold` 이면 `(h_t, a_w, a_l)` 을 선호 쌍으로 넣는다. 두 행동 모두 실제로 탐색된 것이어야 한다. 차이가 작은 쌍은 버린다는 뜻이다.\n\n이론 근거(Theorem 1): 선호가 `sigmoid(Q(a_w) - Q(a_l))` 에 비례해 생성되면, DPO 최적해는 `pi*(a|h) ∝ pi_ref(a|h) * exp(Q(h,a) / beta)` 로 KL 제약 RL 의 최적 정책과 같다. 증명은 선행 연구를 인용하는 것으로 갈음한다.\n\n### 4. DPO 미세조정과 반복 (Algorithm 1)\n\n```mermaid\nflowchart LR\n    T[\"과제 집합에서 B 개 샘플\"] --> M[\"과제마다 MCTS 실행\"]\n    M --> RB[\"replay buffer: 궤적 + 생성 당시 행동 우도\"]\n    RB --> Q[\"노드별 혼합 가치 계산: MCTS 평균과 critic 순위\"]\n    Q --> P[\"자식 쌍 중 가치 차가 임계값을 넘는 것만 선호 쌍으로\"]\n    P --> D[\"노드 수준 DPO 로 정책 갱신\"]\n    D --> N[\"갱신된 정책\"]\n    N -- \"다음 반복의 탐색 정책이자 기준 정책\" --> M\n```\n\n읽는 법: 왼쪽에서 오른쪽이 한 반복이고, 갱신된 정책이 다시 MCTS 의 후보 생성기와 롤아웃 정책이 된다. 실패한 가지도 \"진 쪽\"으로 학습에 들어간다는 점이 성공 궤적만 쓰는 RFT 와 다르다.\n\n- 손실은 표준 DPO (수식 5): `-log sigmoid( beta * log(pi_theta(a_w|h) / pi_ref(a_w|h)) - beta * log(pi_theta(a_l|h) / pi_ref(a_l|h)) )`. 이 손실을 궤적 단위가 아니라 노드(단계) 단위로 적용한다.\n- 변형점: DPO 는 원래 기준 모델 `pi_ref` 를 따로 띄워 우도를 계산해야 한다. 여기서는 replay buffer 에 데이터를 만들 당시의 행동 우도를 함께 저장해 두고 그 우도를 기준 밀도로 써서 기준 모델을 없앴다(논문 표현으로 off-policy 변형).\n- Algorithm 1 의 입력: 초기 정책, 과제 집합, 반복 수 N, 반복당 표본 수 B, MCTS 트리 깊이 T, replay buffer, 임계값, K.\n- OpenTable 에서는 원래 LLaMA-3-70B 의 성공률이 낮아 RFT 를 한 번 돌린 모델을 기준 정책으로 삼고 그 위에서 나머지를 진행했다(6.2절).\n\n### 5. 추론 시 두 가지 사용 방식\n\n- **Agent Q (zero-shot)**: 미세조정된 정책을 탐색 없이 한 번에 실행.\n- **Agent Q + MCTS**: 미세조정된 정책을 후보 생성기로 삼아 추론 때도 위 MCTS 를 돌린다. 논문이 \"online search\" 라고 부르는 방식이다.\n\n## 실험과 수치\n\n### WebShop (시뮬레이션 쇼핑, 4절·5.3절·Figure 3)\n\n기반 모델은 xLAM-v0.1-r (Mixtral-8x7B-Instruct 계열)이다. 12,087 과제를 학습 11,000 / 평가 1,087 로 나눴다. 지표는 정확한 상품 일치 성공률이다.\n\n| 방법 | 성공률 | 위치 |\n| --- | --- | --- |\n| xLAM-v0.1-r (기반) | 28.6% | 4절, Figure 3 |\n| + RFT | 31.3% | 4절 |\n| + DPO (결과 감독만, 궤적 단위) | 40.6% (4절 본문) / 37.5% (Figure 3 캡션) | 두 곳의 값이 다르다 |\n| 기반 + MCTS (추론 시 탐색) | 48.4% | 5.3절 |\n| Agent Q (탐색 없이) | 41.5% (Figure 3 막대. 본문은 \"DPO 모델 대비 +0.9%p\" 로 서술) | 5.3절 |\n| Agent Q + MCTS | 50.5% | 5.3절, Figure 3 |\n| 평균 사람 | 50.0% | Figure 3 |\n\n### OpenTable (실제 예약 사이트, 6절·Figure 6)\n\n기반 모델은 LLaMA-3-70B-Instruct 다. 과제는 식당명·날짜·시간·사용자 정보를 조합해 프로그램으로 생성했다. 성공 판정은 GPT-4-V 평가기가 한다. 평균 13.9 단계다(WebShop 6.8 단계).\n\n| 방법 | 추론 시 탐색 | 성공률 | 위치 |\n| --- | --- | --- | --- |\n| xLAM-v0.1-r | 없음 | 0.0% | 6.2절 |\n| LLaMA-3-70B-Instruct (미세조정 없음) | 없음 | 18.6% | 6.2절 |\n| GPT-4o | 없음 | 62.6% | 6.2절 |\n| RFT 1회 (성공 궤적 600개) | 없음 | 67.2% | 6.2절 |\n| DPO (결과 감독만) | 없음 | 71.8% | 6.2절 |\n| Agent Q 에서 critic 순위 제외 (MCTS 결과 보상만) | 없음 | 75.2% | 6.2절 |\n| Agent Q | 없음 | 81.7% | 6.2절 |\n| RFT 모델 + MCTS | 있음 | 84.3% | 6.2절 |\n| Agent Q + MCTS | 있음 | 95.4% | 6.2절 |\n\n**18.6% -> 95.4% 의 정확한 조건.** OpenTable 예약 과제 한 종류에서, 18.6% 는 미세조정하지 않은 LLaMA-3-70B-Instruct 의 탐색 없는 성공률이고 95.4% 는 미세조정된 모델에 **추론 시 MCTS 탐색을 더한** 값이다. 탐색 없이 미세조정만으로 얻은 값은 81.7% 다(초록의 \"340% relative increase\" 는 18.6 -> 81.7 을 가리킨다). 초록은 81.7% 를 \"하루치 데이터 수집 후\" 라고 적는다. 성공 여부는 프로그램 검사가 아니라 GPT-4-V 가 판정했다.\n\n## 한계와 주의\n\n저자가 밝힌 것(7절, 서론):\n\n- 실제 환경에서 MCTS 를 돌리면 위험한 상호작용이 많이 필요하고 행동을 되돌리는 능력이 필요한데 실제 사이트에서는 항상 가능하지 않다. 다른 탐색 전략이 더 맞을 수 있다고 적는다.\n- 탐색 중 저지른 실수가 되돌리기 어려울 수 있어(메일, 결제, 신고 등) 안전하게 배치할 수 있는 사이트 범위가 제한되고, 추가 안전 critic 과 사람이 끼는 학습 구성이 필요할 수 있다.\n- critic 은 고정이고 순위를 매기게만 했다. critic 을 학습시키거나 다른 형태로 만드는 것은 후속 과제로 남겼다.\n- 탐색 없는 성능과 탐색 있는 성능 사이의 격차가 크다.\n\n읽으면서 보인 것:\n\n- OpenTable 의 평가 과제 수, 반복 실행 여부, 분산이 본문에 없다. 사이트 한 곳, 과제 유형 한 가지다.\n- 성공 판정자가 GPT-4-V 다. 평가기의 정확도 수치는 \"사람 검증으로 확인했다\"는 서술만 있고 값이 없다. 학습 보상과 최종 평가가 같은 종류의 모델 판정에 기대고 있다.\n- 본문과 캡션이 어긋나는 곳이 있다. WebShop DPO 값(40.6% vs 37.5%), Figure 6 캡션의 \"DPO and RFT with MCTS ... 71.8% and 84.3%\" (본문에서는 71.8% 가 탐색 없는 DPO 값이다), 서론은 \"GPT-4 를 넘었다\"고 하고 6.2절은 GPT-4o 62.6% 와 비교한다.\n- `alpha`, `theta_threshold`, K, `c_exp`, 반복 수, 과제당 탐색 횟수 같은 초모수 값이 없다. 순위를 `Q_critic` 수치로 바꾸는 식도 없다. 이 글만으로는 재현할 수 없다.\n- 탐색에 든 브라우저 상호작용 수, 토큰, 시간이 보고되지 않았다. 95.4% 가 얼마짜리인지 알 수 없다.\n- WebShop 에서는 과정 감독의 이득이 작았다(+0.9%p). 저자 설명은 궤적이 짧아 결과 감독만으로 충분하다는 것이다. 그렇다면 이 방법의 이득은 단계 수가 긴 과제에 치우친다.\n\n## arc-engine 에 주는 시사점\n\n**\"행동 경로 탐색\"과 \"연속 파라미터 최적화\"는 다른 문제다.** 조사 문서 3절은 \"작업자의 try-and-error 최적점 탐색\"을 다루는 자리에서 이 논문을 인용했다. Agent Q 가 푸는 문제는 그 최적점 탐색이 아니다.\n\n| | Agent Q 의 탐색 | 설정값 최적점 탐색 |\n| --- | --- | --- |\n| 찾는 것 | 어떤 화면에서 어떤 행동을 할지의 순서(이산 트리) | 숫자 설정값의 조합(연속 또는 격자 공간) |\n| 후보 사이의 구조 | 가지끼리 가깝고 멂이 없다. 방문 수와 평균 가치만 쓴다 | 가까운 값은 결과도 비슷하다는 가정을 쓴다(대리모형, BO) |\n| 점수 | 끝에서 1/0, 그리고 LLM 의 순위. 둘 다 모델 판정이 섞인다 | 결정론적 측정 함수의 수치 |\n| 한 번 평가의 비용 | 가지 하나를 끝까지 실행 | 설정 변경 + 측정 1회 |\n| 되돌리기 | 이전 화면 상태로 환경을 복원해야 한다 | 직전 설정값으로 되돌리면 된다 |\n| 결과물 | 더 나은 정책(모델 가중치) 또는 이번 과제의 경로 | 최적 설정값 하나 |\n\narc-engine 에서 경로는 녹화가 이미 정해 준다(`녹화 -> timeline -> workflow.json`). 그래서 경로를 탐색으로 찾을 일은 거의 없고, 시행착오가 필요한 곳은 설정값 쪽이다. 그쪽은 조사 문서의 OPRO/BO 계보처럼 \"모델은 후보 제안, 점수는 측정 함수\"가 맞다. MCTS 는 값의 크기 순서를 쓰지 못하므로 설정값 탐색에 그대로 가져오면 평가 횟수만 늘어난다.\n\n계약과의 관계:\n\n- **가져올 수 있는 것: 성공과 실패를 같은 화면에서 짝지어 기록하기.** 이 논문의 학습 재료는 \"같은 상태에서 이 행동은 됐고 저 행동은 안 됐다\"는 쌍이다. 재생 로그에 단계별로 후보·선택·확인 결과를 남기면 같은 형태의 비교 자료가 된다. 이 자료는 벤치 정답지와 실패 분석에 쓴다. 모델 학습용은 아니다.\n- **가져올 수 있는 것: 이력 표현.** 지난 화면을 다 넣지 않고 \"지난 행동 + 현재 화면\"만 넣는다. VLM 을 1회만 부르는 계약에서 입력을 줄이는 근거가 된다. `workflow.json` 의 지난 단계 기록이 그 이력 역할을 한다.\n- **안 맞는 것: 실제 화면에서 돌리는 MCTS.** 한 과제에서 여러 가지를 실제 입력으로 실행해 보고 되돌린다. \"클릭 후 기대 화면이 안 나오면 같은 클릭을 자동 재시도하지 말고 다시 관찰한다\", \"확인이 안 되면 클릭하지 않는다\" 와 정면으로 어긋난다. 저자 자신이 실제 환경 MCTS 의 위험을 한계로 적었다. 탐색을 해 본다면 자체 테스트 앱에서 SAFE_MODE 로, 실제 입력 없이 비교 평가로만 한다.\n- **안 맞는 것: 모델이 매긴 가치로 행동을 확정하기.** critic 순위와 GPT-4-V 판정이 점수다. 계약은 \"VLM 답이 낮은 CV 점수를 덮지 않는다\"이고 확정은 CV, 확인은 OCR 이다. 모델의 자기평가는 탐색 영역을 좁히는 힌트까지만 쓴다.\n- **안 맞는 것: 호출 수.** 노드마다 K 개 샘플링 + 순위를 위한 반복 질의 + 롤아웃이 든다. \"모호할 때만 VLM 1회\" 와 \"모델 호출은 비싸고 느리다\" 에 맞지 않는다. 논문에 비용 수치가 없어 얼마나 드는지도 알 수 없다.\n- **미세조정.** 탐색 궤적으로 사내와 같은 계열의 모델을 미세조정하는 길은 이론상 열려 있다. 다만 이 저장소의 방향(신규 VLM 1회 호출로 영역 좁히기, 모델 비교 벤치)에서는 범위 밖이다. 하게 된다면 데이터는 자체 테스트 앱에서만 만든다. 실제 업무 화면에서 효과가 있는지는 사내 확인 필요.\n\n## 확인하지 못한 것\n\n- OpenTable 평가 과제 수, 실행 반복 수, 신뢰구간.\n- `alpha`, `theta_threshold`, K, `c_exp`, 반복 수 N, 표본 수 B, 트리 깊이 T 의 실제 값.\n- critic 순위를 `Q_critic` 수치로 바꾸는 방법. 그 순위가 UCB1 선택과 결합되는 정확한 방식(본문은 \"초기 선택 후 UCB1 로 고른다\"고만 적는다).\n- 탐색 1회당 상호작용 수·토큰·시간, 실제 사이트에서 상태를 되돌린 구체적 방법.\n- WebShop 에서 탐색 없는 Agent Q 의 절대값, 그리고 DPO 값 40.6% 와 37.5% 중 어느 쪽이 맞는지. Figure 3·6 의 막대 값은 그림에서 직접 읽지 못했다.\n- GPT-4-V 평가기의 정확도 수치.\n- v1 이후 개정판이나 학회 게재 여부는 확인하지 않았다(받은 PDF 는 v1).\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

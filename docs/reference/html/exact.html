@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExACT</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# ExACT: Teaching AI Agents to Explore with Reflective-MCTS and Exploratory Learning\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Xiao Yu, Vineeth Vajipey, Zhou Yu (Columbia University), Baolin Peng, Hao Cheng, Michel Galley, Jianfeng Gao (Microsoft Research) |\n| 발표 | ICLR 2025 게재. arXiv 2410.02052 (읽은 판은 v5, 2025년 2월 27일) |\n| 링크 | https://arxiv.org/abs/2410.02052 , 코드·데이터 https://aka.ms/ExACT |\n| 성격 | 동료심사(ICLR 2025). 검증은 VisualWebArena 910 과제 전체, WebArena 의 GitLab 영역, OSWorld 369 과제. 미세조정 실험은 Classifieds 234 과제로 한정 |\n| 읽은 범위 | PDF v5 전문(본문 1\\~8절, 부록 A\\~D)을 텍스트로 추출해 읽음. Figure 1 의 곡선 값과 Figure 5·7 의 오류 비율은 그림에서 읽지 못함 |\n\n## 한 줄 요약\n\nR-MCTS 는 MCTS 에 두 가지를 더해 탐색 품질을 올린다. 하나는 contrastive reflection 이다. 과제가 끝난 뒤 \"예상한 화면과 실제 화면의 차이\"를 반성문으로 저장해 다음 과제의 프롬프트에 넣는다. 다른 하나는 multi-agent debate 가치 평가로, 찬반 두 주장을 듣고 제3의 호출이 판정한다. 이어서 그 탐색의 전 과정(시도, 평가, 되돌아감)을 한 줄 궤적으로 펴서 GPT-4o 를 미세조정해 탐색 알고리즘 없이도 탐색하듯 행동하게 만든다.\n\n## 풀려는 문제\n\n- GPT-4o 기반 agent 도 VisualWebArena 에서 사람(89%)에 크게 못 미친다(서론은 20% 미만이라고 적는다).\n- 기존 탐색 보강 방식(Tree of Thought 의 BFS/DFS, Search Agent 의 best-first)은 탐색과 활용의 균형이 없고 가치 함수 V 에만 기댄다. 지난 과제에서 배운 것을 다음 탐색에 쓰지도 못한다.\n- 탐색은 프롬프트 기법에 머물러 있어 탐색으로 얻은 지식이 모델로 돌아가지 않는다. 그래서 매번 비싼 탐색을 다시 해야 한다.\n- 가정: 환경에서 뒤로 돌아갈 수 있다(웹 브라우저). 다만 부록 B.1 은 되돌아간 페이지가 이전과 같지 않을 수 있다고 인정한다(검색 기록이 사이트 DB 에 남는 등).\n\n## 방법론\n\n### 0. 용어와 설정 (2절)\n\n- **정책 `pi(g, tau) -> a`**: 과제 g 와 지금까지의 궤적 tau 를 보고 다음 행동을 내는 VLM 호출.\n- **가치 함수 `V(g, tau) -> [0, 1]`**: 지금 상태에서 성공할 가능성을 추정하는 VLM 호출. 실제 환경 상태(DB 등)는 못 보므로 관측된 궤적으로 추정한다.\n- **Q(o, a)**: 탐색 트리가 쌓은 \"이 화면에서 이 행동을 했을 때의 평균 가치\".\n- **SoM (Set-of-Mark)**: 스크린샷의 상호작용 요소마다 박스와 번호를 그려 넣은 입력. 행동은 `click [번호]` 처럼 번호로 지정한다.\n- 행동 공간(Table 1): click, hover, type, press, new tab, tab focus, tab close, goto, go back, go forward, scroll, stop.\n\n### 1. 기반이 되는 MCTS (부록 A.1, Algorithm 1)\n\n한 번의 행동을 정하기 위해 현재 화면을 루트로 트리를 만든다.\n\n```mermaid\nflowchart TD\n    S[\"루트: 현재 화면 s, 과제 g, 지금까지의 실제 궤적\"] --> SEL[\"선택: 리프가 될 때까지 Q + U 가 최대인 행동을 따라 내려감\"]\n    SEL --> RP[\"반성문 검색: 과제와 화면의 임베딩으로 정책용 반성문 조회\"]\n    RP --> EXP[\"확장: 정책 VLM 이 후보 행동을 최대 b 개 제안\"]\n    EXP --> SIM[\"시뮬레이션: 행동을 환경에서 실제로 실행해 다음 화면을 얻음\"]\n    SIM --> RV[\"반성문 검색: 가치용 반성문 조회\"]\n    RV --> EVAL[\"평가: 가치 함수가 0~1 값 v 를 냄. 단일 호출 또는 찬반 토론\"]\n    EVAL --> BP[\"역전파: 리프에서 루트까지 Q 와 N 을 v 로 갱신\"]\n    BP --> BUD{\"탐색 예산 남음?\"}\n    BUD -- 예 --> SEL\n    BUD -- 아니오 --> BEST[\"방문 수가 가장 많은 행동을 실제로 실행\"]\n    BEST --> NEW[\"새 화면을 루트로 트리를 새로 시작\"]\n    NEW --> S\n```\n\n읽는 법: 안쪽 순환이 한 행동을 고르기 위한 탐색이고, 바깥 순환(맨 아래에서 맨 위로)이 과제 한 건의 실행이다. \"반성문 검색\" 두 상자가 일반 MCTS 에 없는 R-MCTS 의 추가분이다. 리프 평가는 끝까지 가 보는 롤아웃이 아니라 VLM 의 가치 추정이다.\n\n- **선택.** PUCT 변형: `U(s, a) = c_p * P(a|s) * sqrt( sum_b N(s, b) ) / (1 + N(s, a))`. `P(a|s)` 는 VLM 이 그 행동을 낼 사전 확률, `c_p = 1.0`.\n- **확장(정책 구현).** VLM 에서 temperature 1.0, top-p 0.95 로 최대 20개 응답을 샘플링하고, 같은 행동끼리 개수를 세어 상위 b 개를 돌려준다.\n- **평가(단일 호출 가치 함수 `V_SA`).** 객관식 프롬프트로 20개 응답을 샘플링해 선택지를 수치로 바꾸고 평균한다.\n- **역전파.** `Q(s, a) <- Q(s, a) + (v - Q(s, a)) / N(s, a)`, `N(s, a) <- N(s, a) + 1` (이동 평균).\n- **최종 선택.** 예산이 끝나면 방문 수가 가장 많은 자식을 실행한다.\n- 탐색 한도(VisualWebArena): 트리당 너비 b = 5, 깊이 d = 5, 과제당 실제 행동 최대 5개, 상태당 탐색 시간 최대 5분. OSWorld 는 최대 15 단계, 노드 60개 한도, b = 10 을 깊이마다 지수적으로 줄임.\n\n### 2. Multi-agent debate 가치 평가 (3.1절, Table 14·15)\n\n단일 호출 대신 세 번의 호출로 v 를 만든다.\n\n```mermaid\nsequenceDiagram\n    participant T as 탐색 트리\n    participant P as 찬성 VLM\n    participant C as 반대 VLM\n    participant J as 판정 VLM\n    T->>P: 과제, 궤적, 마지막 화면\n    P-->>T: 제대로 가고 있는 이유\n    T->>C: 과제, 궤적, 마지막 화면\n    C-->>T: 제대로 가고 있지 않은 이유 100단어 이내\n    T->>J: 과제, 궤적, 두 의견\n    Note over J: 두 의견은 틀릴 수 있으니 스스로 판단하라는 지시가 붙는다\n    J-->>T: 상태 코드 A~E 중 하나\n    T->>T: 상태 코드를 0~1 수치로 변환해 v 로 사용\n```\n\n읽는 법: 찬성과 반대는 서로의 글을 보지 않고 각자 근거만 낸다. 판정 호출만 두 의견을 함께 본다. 상태 코드는 \"stop 했고 정답이다(A)\", \"거의 다 왔다(B)\", \"몇 행동 더 필요하다(C)\" 같은 단계형 선택지다.\n\n저자가 드는 이유는 두 가지다. 한쪽 시각이 놓친 것을 다른 쪽이 잡아 준다는 것, 그리고 대립 구도가 더 강한 추론을 끌어낸다는 것.\n\n### 3. Contrastive reflection (3.1절, 부록 A.2, Algorithm 2\\~4)\n\n과제 하나가 끝난 뒤(성공이든 실패든) 돌린다. 세 단계다.\n\n1. **오류 지목(error attribution).** 궤적에서 \"VLM 의 예상\"과 \"탐색 트리의 결론\"이 가장 크게 어긋난 곳을 찾는다.\n   - 정책용: `error_pi(a_t) = | V(o_{t+1}) - Q(o_t, a_t) |`. 상위 `n_pi = 3` 개 행동.\n   - 가치용: `error_V(o_t) = | V(o_t) - Q(o_{t-1}, a_{t-1}) |`. 상위 `n_V = 1` 개 상태.\n   - 저자들은 이 오차가 강화학습의 TD 오차와 비슷한 꼴이라고 설명한다.\n2. **대조 반성(contrastive reflection).** 지목된 행동마다 두 번 묻는다.\n   - 먼저 \"이 행동을 하면 화면이 어떻게 될 것 같은가\"를 물어 예상 관측 `o_hat_{t+1}` 을 받는다(Table 11).\n   - 다음으로 실제 다음 화면 `o_{t+1}` 을 보여 주고 100단어 이내로 답을 쓰게 한다. 질문은 \"예상한 대로인가, 아니라면 이 사이트에 대해 무엇을 알 수 있나, 다시 만나면 높은 수준에서 무엇을 다르게 하겠나\"다. **구체적 행동이나 답은 쓰지 말라**는 제약이 붙는다(Table 12).\n   - 가치용은 방향이 반대다. 지목된 상태에서 \"앞으로 어떤 행동을 할 것 같은가\"를 예측시키고 실제로 한 행동과 대조한다.\n   - 이 과정은 화면을 접근성 트리 텍스트로 넣는다.\n3. **기억(memorization).** `(과제 g, 화면 o_t)` 를 문자열로 이어 붙여 임베딩한 것을 키로, 반성문을 값으로 벡터 DB 에 넣는다. 정책용 DB 와 가치용 DB 가 따로 있다.\n\n**개선(improvement).** 새 과제의 새 화면에서 행동을 낼 때, `(g_new, o_new)` 임베딩과 코사인 유사도가 높은 반성문 `m = 2` 개를 꺼내 프롬프트에 붙인다. 유사도 0.25 미만은 쓰지 않는다. 프롬프트에는 \"다른 과제에서 나온 것이라 직접 관련이 없을 수 있다\"는 단서가 함께 들어간다(Table 13). 모델 가중치는 바뀌지 않고 문맥만 바뀐다.\n\n### 4. Exploratory Learning: 탐색 궤적으로 미세조정 (3.2절, Figure 3)\n\nR-MCTS 를 돌리면 과제마다 실제 실행 궤적 tau 와, 각 단계에서 만든 탐색 트리들이 남는다. 이 기록으로 GPT-4o 를 미세조정하는 방법이 두 가지다.\n\n```mermaid\nflowchart LR\n    R[\"R-MCTS 실행 기록: 최종 궤적 + 단계별 탐색 트리\"] --> IL[\"Imitation Learning: 탐색 트리를 버리고 최종 실행 행동만 남김\"]\n    R --> EL[\"Exploratory Learning: 트리 순회를 재생\"]\n    EL --> E1[\"탐색한 행동, 되돌아간 행동, 추정 가치 v 를 순서대로 수집\"]\n    E1 --> E2[\"가치와 행동을 하나의 출력으로 합침: v 와 a\"]\n    E2 --> E3[\"모든 트리의 순회를 이어 붙여 한 줄 궤적으로\"]\n    IL --> FT[\"다회차 대화 형식으로 변환해 미세조정\"]\n    E3 --> FT\n```\n\n읽는 법: 위 갈래는 \"정답 행동만 흉내 내기\"이고 아래 갈래는 \"헤매고, 평가하고, 돌아가는 과정까지 흉내 내기\"다. 아래 갈래로 학습한 모델은 매 단계 `V=...; [행동]` 형태로 스스로 가치와 행동을 함께 내고 가치가 낮으면 `go_back` 을 낸다.\n\n- 트리 재생은 탐색이 최선의 행동에 처음 도달한 시점에서 멈춘다(각주 5).\n- 학습 데이터: Classifieds 에서 R-MCTS(MAD) 를 돌려 최종 성공 추정값을 기준으로 65개 궤적을 뽑아 Imitation Learning 에 썼다. 순회 궤적은 길어서 행동 20개를 넘는 것을 빼고 35개를 Exploratory Learning 에 썼다.\n- 당시 GPT-4o 미세조정이 이미지를 지원하지 않아 **텍스트 전용 입력**으로 학습·평가했다.\n- 정성 예(Figure 4): \"터치스크린 달린 커피메이커 중 최신 글을 찾아 댓글 달기\"에서, 학습된 모델이 검색을 먼저 시도했다가 최상단 결과가 소파인 것을 보고 낮은 가치를 매긴 뒤 `go_back` 하고 카테고리 필터로 간다.\n\n### 5. 실험을 위해 고친 환경 (부록 B)\n\n- **브라우저.** 탐색은 되돌아가기가 잦아 기존 구현이 느리고 오류가 많았다. asyncio 병렬 처리, 같은 페이지의 SoM 처리 결과 캐시, 그리고 **행동 재매핑**을 넣었다. 행동 재매핑은 되돌아간 뒤 요소 번호가 바뀌면 요소 메타데이터의 단어 겹침으로 원래 요소를 다시 찾아 준다.\n- **과제 문구.** \"가장 싼 파란 카약을 찾아 줘\" 같은 과제는 채점이 최종 URL 로 이뤄지는데 문구에 그 요구가 없어 \"그 항목의 페이지로 이동해 URL 을 돌려 달라\"는 문장을 덧붙였다. Classifieds 93건, Shopping 34건, Reddit 0건이 바뀌었다. 별도 표기가 없으면 모든 실험이 이 수정 문구를 쓴다.\n\n## 실험과 수치\n\n모든 방법의 VLM 은 GPT-4o (2024-05-13). 토큰은 ReACT 대비 과제당 평균 배수.\n\n### R-MCTS 대 다른 탐색 (Table 2)\n\n| 탐색 | 가치 함수 | Classifieds | Reddit | Shopping | GitLab (WebArena) |\n| --- | --- | --- | --- | --- | --- |\n| 없음 (ReACT) | - | 28.6% (1x) | 13.8% (1x) | 23.2% (1x) | 11.3% (1x) |\n| ToT BFS | 단일 | 30.7% (3.2x) | 19.5% (4.7x) | 29.2% (4.3x) | 14.1% (4.6x) |\n| ToT DFS | 단일 | 30.3% (3.1x) | 16.7% (4.2x) | 28.3% (4.0x) | 14.1% (4.3x) |\n| Search Agent | 단일 | 33.8% (4.2x) | 21.9% (5.4x) | 30.3% (5.1x) | 13.8% (3.0x) |\n| MCTS | 단일 | 37.6% (7.2x) | 23.8% (9.5x) | 29.4% (8.9x) | 19.9% (5.7x) |\n| R-MCTS | 단일 | 40.2% (7.3x) | 25.2% (7.3x) | 31.9% (7.6x) | 20.9% (6.0x) |\n| R-MCTS | 토론(MAD) | 41.0% (7.4x) | 28.7% (9.7x) | 32.3% (10.1x) | 23.5% (8.8x) |\n\n본문 요약(4.1절): 이전 최고(Search Agent) 대비 상대 6%\\~30% 개선. 단일 가치 함수에서 R-MCTS 가 MCTS 보다 평균 2.2 포인트, 토론을 더하면 평균 1.6 포인트 추가.\n\n### 구성 요소 제거 (Table 7, VisualWebArena 910 과제 전체)\n\n| 구성 | 토큰 | 성공률 |\n| --- | --- | --- |\n| R-MCTS (MAD) 전체 | 9.3x | 33.7% |\n| 가치 반성 제거 | 9.0x | 32.9% |\n| 정책 반성 제거 | 8.6x | 30.2% |\n| 탐색 제거 | 1.0x | 21.9% |\n\n### 난이도별 (Table 6, VisualWebArena)\n\n| 탐색 | 쉬움 (1\\~3 단계) | 중간 (4\\~9 단계) | 어려움 (10 단계 이상) |\n| --- | --- | --- | --- |\n| ReACT | 42.4% | 20.9% | 11.6% |\n| Search Agent | 45.9% | 29.6% | 18.4% |\n| MCTS | 47.8% | 32.5% | 16.5% |\n| R-MCTS (단일) | 50.7% | 33.6% | 19.9% |\n| R-MCTS (MAD) | 49.3% | 34.1% | 23.6% |\n\n토론은 중간·어려움에서 이득이고 쉬운 과제에서는 약간 떨어진다. 저자는 있지도 않은 문제를 피하려는 \"과잉 사고\" 때문이라고 설명한다.\n\n### OSWorld (Table 3·4)\n\n| 입력 | 방법 | 전체 성공률 |\n| --- | --- | --- |\n| 스크린샷 + 접근성 트리 | ReACT (GPT-4o) | 11.21% |\n| 스크린샷 + 접근성 트리 | R-MCTS (GPT-4o) | 19.39% |\n| 스크린샷 + 접근성 트리 | Agent-S (GPT-4o + 웹 검색) | 20.58% |\n| 스크린샷 + 접근성 트리 | AgentStore (AT, 혼합 모델, 학습 있음) | 23.85% |\n| 접근성 트리만 | ReACT (GPT-4o) | 11.4% |\n| 접근성 트리만 | R-MCTS (GPT-4o) | 16.6% |\n\n### 미세조정 (Table 5, Classifieds 234 과제, 텍스트 전용)\n\n| 방법 | 탐색 | 최대 단계 | 학습 궤적 | 토큰 | Seen | Unseen | 전체 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| ReACT, GPT-4o | 없음 | 5 | - | 1.0x | - | - | 22.2% |\n| ReACT, GPT-4o | 없음 | 20 | - | 2.4x | - | - | 22.2% |\n| GPT-4o + R-MCTS (MAD) | 있음 | 20 | - | 9.6x | - | - | 32.1% |\n| GPT-4o + Imitation Learning | 없음 | 20 | 65 | 2.5x | 80.0% | 12.4% | 31.2% |\n| GPT-4o + Exploratory Learning | 없음 | 20 | 35 | 3.6x | 80.0% | 18.6% | 27.8% |\n\n초록의 \"R-MCTS 성능의 87% 를 회복, 추론 비용 2.7배 절감\"은 Exploratory Learning 행의 27.8 / 32.1 과 9.6x / 3.6x 에 해당한다.\n\n### 그 밖의 수치\n\n- 탐색 예산 확대(4.3절): 트리당 노드를 2, 5, 10, 15 로 늘리면 성능이 오르고, 15 노드에서 ReACT 대비 상대 66% 개선(Classifieds 234 과제).\n- 수작업 검토(5.3절): 무작위 80개 궤적 중 12.5% 에서 R-MCTS(MAD) 가 Search Agent 보다 나았다. 원인은 반성으로 정책이 나아진 경우 60%, UCT 의 탐색·활용 균형 30%.\n- 브라우저 수정(Table 9, Classifieds 20 과제, Search Agent): 요소 번호 오류에 걸린 과제가 40% 에서 행동 재매핑 후 10% 로, 과제당 시간이 33.47분에서 10.10분으로.\n- 과제 문구 수정(Table 10, Classifieds 75 과제): GPT-4o ReACT 14.67% -> 27.27%, GPT-4o Search Agent 26.67% -> 38.57%.\n\n## 한계와 주의\n\n저자가 밝힌 것(8절, 5.3절):\n\n- MCTS 계열은 ReACT 대비 토큰을 거의 10배 쓴다. 성능과 비용·시간의 맞바꿈이 분명해 실제 배치가 어려울 수 있다.\n- 긴 과제에서는 트리 순회가 길어져 그 순회로 학습하는 비용이 크고 모델이 배우기도 어렵다.\n- 오류의 대부분은 기반 VLM 이 스크린샷과 상품 이미지를 제대로 이해하지 못해서 생긴다. 예: 몇 번째 행·열의 항목을 못 짚음, 없는 SoM 번호를 고름, 현재 페이지에서 가장 싼 것을 사이트 전체에서 가장 싼 것으로 오해. 저자들은 프롬프트로는 한계가 있고 모델 학습이 필요하다고 본다.\n- 되돌아간 페이지가 이전과 같지 않을 수 있다(부록 B.1).\n\n읽으면서 보인 것:\n\n- **Table 5 의 Unseen 비교는 같은 과제 집합이 아닌 것으로 보인다.** 전체 234 과제에서 Seen 을 80.0% 로 놓고 역산하면 Imitation Learning 은 Seen 65 / Unseen 169 일 때 31.2% 가 맞고 Exploratory Learning 은 Seen 35 / Unseen 199 일 때 27.8% 가 맞는다. Seen 65 로 계산하면 35.7% 가 나와 표와 어긋난다. 즉 12.4% 와 18.6% 는 분모가 다를 가능성이 높다. 이 역산은 표의 수치로 내가 한 것이고 논문에 명시된 내용은 아니다. Figure 1 오른쪽은 \"169 unseen\" 으로 맞춰 그렸다고 캡션에 적혀 있지만 그 곡선 값은 읽지 못했다.\n- 전체 성공률은 Exploratory Learning(27.8%) 이 Imitation Learning(31.2%) 보다 낮다. 학습 궤적이 35개 대 65개로 다르고 토큰은 더 쓴다(3.6x 대 2.5x). \"탐색을 가르치면 낫다\"는 결론은 Unseen 열에만 기대고 있다.\n- 미세조정 실험은 궤적 수십 개, 환경 한 곳, 텍스트 전용이다. 본 실험(SoM 이미지 입력)과 설정이 달라 ReACT 기준선도 22.2% 대 28.6% 로 다르다.\n- 과제 문구를 고쳐서 평가했다. 모든 방법에 같이 적용했지만 다른 논문의 VisualWebArena 수치와 직접 비교하면 안 된다. Table 8 의 순위표에는 고친 문구와 원래 문구의 결과가 섞여 있을 수 있다.\n- 본문은 선택 규칙을 UCT 라고 부르고 부록은 사전 확률이 들어간 PUCT 변형 식을 준다. `P(a|s)` 를 어떻게 구했는지(샘플 개수 비율인지)는 명시가 없다.\n- 반성문은 과제를 순서대로 풀며 쌓이므로 과제 순서에 따라 결과가 달라질 수 있다. 순서 효과나 반복 실행 분산은 보고되지 않았다.\n- 가치 함수, 토론, 반성, 오류 지목 모두 같은 GPT-4o 의 판단이다. 외부의 결정론적 측정은 최종 채점뿐이다.\n\n## arc-engine 에 주는 시사점\n\n**\"행동 경로 탐색\"과 \"연속 파라미터 최적화\"는 다른 문제다.** 조사 문서 3절은 이 논문을 설정값 시행착오를 다루는 자리에서 인용하지만 R-MCTS 가 찾는 것은 행동 순서다.\n\n| | R-MCTS | 설정값 최적점 탐색 |\n| --- | --- | --- |\n| 탐색 공간 | 화면마다 갈라지는 행동의 트리. 이산적이고 가지끼리 거리 개념이 없다 | 숫자 축 위의 점. 가까운 값은 결과도 비슷하다 |\n| 다음 후보를 고르는 근거 | 방문 수와 평균 가치(PUCT), VLM 의 사전 확률 | 지금까지의 (값, 점수) 기록에서 추정한 경향 |\n| 점수 | VLM 이 추정한 성공 가능성 0\\~1 | 결정론적 측정 함수의 수치 |\n| \"되돌아간다\"의 뜻 | 이전 화면으로 돌아가 다른 가지를 탄다. 화면 상태가 복원되어야 한다 | 직전 설정값을 다시 넣는다 |\n| 끝나는 조건 | 탐색 예산 소진 후 최다 방문 행동 실행 | 허용오차 진입 또는 측정 예산 소진 |\n| 배운 것의 저장 | 반성문(문장)을 과제·화면 임베딩으로 조회 | 기록 표 자체가 다음 후보의 근거 |\n\narc-engine 은 경로를 녹화에서 받는다. 탐색으로 경로를 찾을 일은 드물고, 시행착오가 남는 곳은 설정값이다. 그쪽에는 방문 수 기반 트리 탐색이 아니라 값의 순서와 거리를 쓰는 방법(조사 문서의 OPRO/BO 계보)이 맞다. 다만 설정값 탐색 안에서도 \"어느 메뉴를 거쳐 그 입력란에 도달하나\"는 경로 문제이고 그 경로는 녹화가 고정해 준다.\n\n계약과의 관계:\n\n- **가져올 수 있는 것: 예상과 실제의 대조를 단계 단위로.** contrastive reflection 의 핵심은 \"행동 전에 예상 화면을 적어 두고 행동 후 실제와 비교\"다. `workflow.json` 은 이미 단계마다 근거 프레임과 기대 결과를 적는다. 논문은 비교를 VLM 에게 시키지만 여기서는 기대 결과가 미리 있으므로 상태 비교나 OCR 확인 같은 결정적 방법으로 먼저 하고 어긋났을 때만 모델을 부르는 순서가 계약에 맞다. \"클릭 후 기대 화면이 안 나오면 같은 클릭을 재시도하지 말고 다시 관찰한다\"와 같은 방향이다.\n- **가져올 수 있는 것: 오류 지목 식의 발상.** \"모델의 예상과 실제 결과가 가장 크게 어긋난 단계부터 본다\"는 실패 분석의 정렬 기준으로 쓸 만하다. 벤치에서 VLM 이 좁힌 영역과 CV 가 확정한 위치의 차이가 큰 단계를 먼저 보는 식이다.\n- **가져올 수 있는 것: 실패 메모를 화면 단위로 조회.** 반성문 DB 는 \"이전 실행 캐시\"의 한 형태다. 다만 반성문은 프롬프트에 들어가야 효과가 있으므로 VLM 을 부르는 모호한 단계에서만 쓸모가 있다. 결정적 단계에는 영향이 없다. 구체적 행동을 적지 말라는 제약은 좌표를 캐시해 그대로 클릭하는 일을 막으므로 참고할 만하다.\n- **가져올 수 있는 것: 되돌아간 뒤 요소가 바뀐다는 관찰.** Table 9 에서는 번호 불일치가 과제의 40% 에 영향을 줬다. \"입력 직전에 대상 창과 영역을 다시 확인한다\" 계약의 근거가 되는 수치다. 오류 분석에서 \"없는 SoM 번호 선택\"과 \"행·열 위치 오인\"이 주요 유형이라는 점도 VLM 점을 그대로 클릭하지 않고 CV 로 확정하는 이유와 맞는다.\n- **안 맞는 것: 실제 화면에서 가지를 실행해 보는 탐색.** 시뮬레이션 단계가 환경에서 행동을 실제로 실행한다. 되돌릴 수 없는 조작이 있는 화면에서는 쓸 수 없고, \"확인이 안 되면 클릭하지 않는다\"와 어긋난다. 해 본다면 자체 테스트 앱에서 SAFE_MODE 로만.\n- **안 맞는 것: 호출 수.** 한 행동을 정하는 데 정책 샘플 최대 20개, 가치 평가(단일 호출이면 20개 샘플, 토론이면 3회 호출)가 노드마다 든다. 전체로는 ReACT 의 6.0\\~10.1배 토큰이다(Table 2 의 R-MCTS 행). \"모호할 때만 VLM 1회\"와 \"모델 호출은 비싸고 느리다\"에 맞지 않는다.\n- **안 맞는 것: 모델 판정을 확인 게이트로 쓰기.** 토론 가치 함수는 진행 상황의 추정이지 확인이 아니다. 계약상 확정은 CV, 확인은 OCR 이고 \"VLM 답이 낮은 CV 점수를 덮지 않는다\". 찬반을 나눠 듣는 구성은 \"검토 대기\"로 둘 단계를 사람에게 설명하는 보조 자료 정도로만 생각할 수 있다.\n- **미세조정.** 탐색 궤적으로 모델을 학습시켜 탐색 비용을 없앤다는 방향은 \"호출을 줄인다\"는 목표와는 통한다. 그러나 근거가 궤적 35\\~65개, 환경 한 곳, 텍스트 전용이고 Unseen 비교에 위 의문이 있다. 이 저장소의 현재 범위(1-call locator, 모델 비교 벤치) 밖이며 실제 업무 화면에서 효과가 있는지는 사내 확인 필요.\n\n## 확인하지 못한 것\n\n- Figure 1 의 곡선 값(예산별 성공률, 169 unseen 과제의 Imitation / Exploratory 비교)과 Figure 5·7 의 오류 유형별 비율. 텍스트 추출로는 값과 축의 대응을 확정할 수 없었다.\n- Table 5 의 Seen / Unseen 과제 수. 위 역산은 표의 수치로 한 추정이다.\n- 판정 호출의 상태 코드 A\\~E 를 수치로 바꾸는 표, 그리고 `P(a|s)` 계산 방법. 프롬프트의 D·E 선택지는 논문에서 생략되어 있다.\n- 임베딩 모델명은 논문 표기(text-ada-003-small)를 확인만 했고 실제 어느 모델에 대응하는지는 보지 않았다.\n- 공개 코드(https://aka.ms/ExACT)는 열어 보지 않았다.\n- OSWorld 에서 든 토큰·시간 비용, 반복 실행 분산.\n- 찬성 VLM 프롬프트의 단어 수 상한. 부록 D.2(Table 14)에는 반대 프롬프트의 100단어 상한만 명시돼 있고, 찬성 프롬프트는 \"매우 비슷하다\"고만 적혀 있다.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

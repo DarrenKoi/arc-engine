@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDM LLM+BO</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# FDM LLM+BO: Programming Manufacturing Robots with Imperfect AI: LLMs as Tuning Experts for FDM Print Configuration Selection\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Ekta U. Samani, Christopher G. Atkeson / Carnegie Mellon University Robotics Institute |\n| 발표 | arXiv:2603.22118, 2026년 3월 초판 · 2026년 10월 v2. arXiv에 IROS 2026 채택으로 표기 |\n| 링크 | [arXiv 초록](https://arxiv.org/abs/2603.22118v2) · [v2 전문](https://arxiv.org/html/2603.22118v2) · [저자 프로젝트 페이지](https://ektas0330.github.io/llm_guided_optimization/) |\n| 성격 | 학회 채택으로 표기된 프리프린트. 도구 경로로 부품 100개를 정량 평가하고 대표 부품 3개의 실물 출력 사례를 제시 |\n| 읽은 범위 | arXiv 초록과 v2 HTML 판의 본문 I–VI절, 평가기 부록 |\n\n## 한 줄 요약\n\n출력 전 도구 경로에서 결함 징후를 계산하고, 언어 모델이 지목한 조정 방향을 베이지안 최적화의 탐색 조건으로 변환해 부품별 출력 설정을 고른다.\n\n## 풀려는 문제\n\n용융 적층 방식(FDM)은 녹인 재료를 정해진 경로에 쌓아 부품을 만든다. 같은 기본 설정으로 출력이 끝나도 시간, 재료비, 표면이나 강도의 요구를 동시에 만족한다는 보장은 없다. 저자들은 사람이 완성품의 문제를 보고 국소적으로 설정을 조정하는 방식을 흉내 내되, 후보마다 실물을 출력하는 비용을 줄일 수 있다고 가정했다. [§I–II](https://arxiv.org/html/2603.22118v2#S1)\n\n## 방법론\n\n```mermaid\nflowchart TD\n    A[\"형상, 사용자 가중치, 초기 설정\"] --> B[\"슬라이서와 도구 경로 평가기\"]\n    B --> C[\"목적값, 결함별 진단, 실패 플래그\"]\n    C --> D[\"LLM이 문제 하나와 허용 조정 방향을 제안\"]\n    D --> E[\"컴파일러가 위반 점수와 변경 가능 변수 집합을 생성\"]\n    C --> F[\"관측값으로 대리모형 갱신\"]\n    E --> G[\"획득함수로 다음 설정 선택\"]\n    F --> G\n    G -->|\"예산이 남으면 다음 후보 평가\"| B\n    G -->|\"예산을 소진하면 평가 이력에서 선택\"| H[\"발견한 최선의 설정\"]\n```\n\n평가기에서 나온 점수는 대리모형을 갱신하고, 결함별 진단은 LLM에 전달한다. 컴파일러와 획득함수가 모델의 조언을 다음 후보의 구체적인 값으로 바꾸며, 선택된 후보는 같은 평가기로 돌아간다. [§III, Fig. 1](https://arxiv.org/html/2603.22118v2#S3)\n\n1. **후보를 도구 경로로 변환한다.** 입력은 부품 메시, 빌드 방향과 출력 설정, 품질·시간·재료비 가중치다. 슬라이서는 모델을 층으로 분해하고 재료를 쌓을 경로를 산출하는 소프트웨어다. 평가기는 슬라이서 경고와 층별 적층의 근사를 사용해 설계 후보 $x$마다 시간 $t(x)$, 재료비 $c(x)$, 결함별 페널티와 출력 불가 판정값을 만든다. 예를 들어 아래 층과 겹치지 않은 영역을 추적해 지지 부족을 검출한다. [§III-A 및 Evaluator Details](https://arxiv.org/html/2603.22118v2#S3.SS1)\n2. **페널티를 목적값으로 집계한다.** 시간에는 $t/(t+t_r)$, 비용에는 $c/(c+c_r)$를 써서 각 항을 0\\~1 범위로 만든다. 품질은 표면 형상, 기능, 마무리 부담의 세 그룹으로 나눠 부드러운 최댓값을 계산한 다음, 각 그룹이 목표를 얼마나 넘겼는지 $e_k$로 바꾼다. 식 (2)의 $Q$는 가장 큰 초과값을 주로 반영하고 다른 그룹의 초과에도 추가 비용을 매긴다. 하나라도 실패 판정이 발생하면 $Q=+\\infty$다. 최종 목적값은 세 항의 가중합이며 작을수록 좋다. [§III-A, 식 (1)–(2)](https://arxiv.org/html/2603.22118v2#S3.SS1)\n3. **LLM에 문제의 우선순위와 변경 방향을 묻는다.** 모델은 구조화된 결함 진단과 허용된 교정 목록을 받아 주 문제 하나를 지목한다. 설정을 올리거나 내릴지, 또는 범주형 설정을 어떤 선택지로 바꿀지를 제안하고 이유를 남긴다. 주 실험에서는 반복당 교정 제안을 최대 두 개 받는다. [§III-B, §IV-B](https://arxiv.org/html/2603.22118v2#S3.SS2)\n4. **조언을 위반 점수와 변수 목록으로 변환한다.** 예컨대 설정 $u$를 $k$만큼 늘리라는 권고의 잔차를 $\\max(0,k-\\Delta u)$로 정의한다. 잔차 $\\rho$를 $\\rho/(1+\\rho)$로 정규화하고 여러 조건을 함께 만족해야 하는지 하나만 만족하면 되는지에 따라 서로 다른 연산자로 묶는다. 동작별 위반 점수를 $V_a$라고 하면 전체는 $V(x)=1-\\prod_a(1-V_a)$다. 컴파일러는 이 점수와 함께 권고에서 등장한 변수 집합 $I$를 내놓는다. [§III-C, Tables I–II](https://arxiv.org/html/2603.22118v2#S3.SS3)\n5. **BO가 다음 후보를 선택한다.** 베이지안 최적화(BO)는 지금까지 관측한 설정과 목적값으로 대리모형을 갱신하고, 다음 평가의 기대 효용인 획득함수를 최대화한다. 이 논문은 기존 획득함수 $a(x)$에 $\\exp(-\\eta V(x))$를 곱해 조언과 충돌하는 후보를 덜 선호하게 한다. 다음 평가에서는 $I$ 밖의 설정도 현재 값에 고정한다. 따라서 권고가 정한 변경 범위 안에서 성능 예측과 조언을 종합해 구체적인 값을 선택한다. [§III-D](https://arxiv.org/html/2603.22118v2#S3.SS4)\n\n## 실험과 수치\n\nThingi10k에서 정점과 면이 각각 100개 미만인 단일 부품 100개를 뽑았다. 최적화는 부품마다 무작위 초기화 10회를 실행했고, 초기 평가 16회와 순차 평가 40회를 사용했다. 각 부품의 최종 목적값은 초기화별 결과의 중앙값이다. [§IV-A–C](https://arxiv.org/html/2603.22118v2#S4)\n\n| 측정 항목 | 결과 | 평가 설정 및 논문 위치 |\n| --- | --- | --- |\n| 목적값 중앙값 / 부품별 최선·5% 이내 / 실패 가능 플래그 | **0.14 / 78%·90% / 0%** | GPT-5.2 API medium reasoning의 조언을 사용한 BO. 100부품의 도구 경로 평가, §IV-C.1 Table III |\n| 같은 지표, 조언 없는 BO | 0.24 / 7%·44% / 0% | 같은 부품과 평가기, §IV-C.1 Table III |\n| 같은 지표, 기본 설정 | 원래 방향 0.37 / 0%·12% / 6%, 휴리스틱 방향 0.26 / 3%·15% / 9% | 슬라이서의 권고 수정은 비교군에도 적용, §IV-B.1 및 §IV-C.1 Table III |\n| 같은 지표, 일회 추천 | ChatGPT 5.2 Thinking 0.25 / 8%·50% / 15%, Gemini 3 Pro 0.21 / 4%·48% / 15% | 두 채팅 모델이 부품당 한 설정을 추천, §IV-C.1 Table III |\n| 안내 모듈 변경 | GPT-5.2, Llama 3.1 70B, 전문가 작성 규칙이 각각 조언 없는 BO에 92% | 예시 제공과 최대 두 교정으로 통제한 부품별 쌍대 승률, §IV-C.2 Table IV |\n| 실물 출력 | 대표 부품 3개 사진 비교 | 지지 부족과 실 끌림 등 정성 사례, GPT-5.2 안내, §IV-C.3 Fig. 3 |\n\n## 한계와 주의\n\n- **저자가 밝힌 한계.** 정량 점수는 서로 다른 품질·시간·비용을 하나로 합친다. 영향을 모형이 진단하지 못하는 설정, 부품 자체의 재설계, 다른 재료에 필요한 보정은 이 실험 범위 밖이다. [§V–VI](https://arxiv.org/html/2603.22118v2#S5)\n- **읽으면서 보인 한계.** 탐색과 정량 비교에 같은 수작업 평가기를 썼다. 78%는 그 평가기에서 비교군 중 가장 낮은 점수를 얻은 부품의 비율이고, 0%는 실패 플래그가 없었던 비율이다. 조사 문서의 조정 방향과 BO 분업은 원문과 일치한다. 이 사례의 반복은 출력 전 도구 경로 평가이며, 라이브 카메라로 인쇄 중에 설정을 바꾼 사례는 별개다. [§II-B, §IV-C](https://arxiv.org/html/2603.22118v2#S4.SS3)\n\n## arc-engine 에 주는 시사점\n\n녹화 → timeline → `workflow.json` → 확인 게이트 재생에서, 근거 프레임에서 계산한 진단과 조정 가능한 설정 목록을 따로 다룰 수 있다. 예를 들어 단계 평가가 낮으면 영역 일치, 라벨 일치, 기대 화면 확인처럼 관측 근거를 항목별로 남겨 오프라인에서 변경 후보를 비교할 수 있다. 모델 조언에 따른 탐색은 그 범위 안에서만 후보를 좁히는 용도다.\n\n좌표는 결정적 단계 → 모호할 때만 VLM 1회 → CV 확정 → OCR 확인 순서를 따른다. 모델의 변경 권고나 목적값이 입력 전 대상 창 확인 또는 클릭 후의 기대 화면 확인을 대신할 근거는 없다. 기대 화면이 나오지 않으면 화면을 새로 관찰하고, 실입력 차단은 `SAFE_MODE` 입력 어댑터에서 유지한다.\n\n## 확인하지 못한 것\n\n100부품의 실물 실패율과 물성 수치는 본문에서 확인하지 못했다. 학회 출판사 판본과 저자 구현의 독립 재실행은 확인 범위에 포함하지 않았다.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

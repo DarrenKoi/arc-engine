@@ -6,7 +6,7 @@
 | 발표 | arXiv 2604.21375 (cs.CL). 읽은 판은 v3, 2026-09-24 |
 | 링크 | https://arxiv.org/abs/2604.21375 , https://arxiv.org/html/2604.21375 |
 | 성격 | 프리프린트. 에이전트 프레임워크 제안 + 벤치마크 평가(OSWorld-Verified 361 과제, WindowsAgentArena 154 과제, 백본 5종). 통제 실험은 고정 60 과제 부분집합 |
-| 읽은 범위 | HTML 판(v3) 본문 전체와 부록 A.1~A.8(프롬프트 원문 포함). 그림은 캡션만 읽었고 그림 속 수치는 본문/표로 확인 |
+| 읽은 범위 | HTML 판(v3) 본문 전체와 부록 A.1\~A.8(프롬프트 원문 포함). 그림은 캡션만 읽었고 그림 속 수치는 본문/표로 확인 |
 
 ## 한 줄 요약
 
@@ -42,7 +42,7 @@ Manager 가 지금 막힌 이유에 맞는 도움을 직접 고른다.
 | --- | --- | --- | --- | --- |
 | Completion Gate | 필수 | 매 단계, 행동을 고르기 전에 가장 먼저 | 현재 관측 + 최근 이력 + 기준 목록 | done / fail / continue |
 | Completeness Model Judge | 필수 | Gate 가 done 을 낼 때만 | 원래 지시문, 현재 스크린샷, 최근 궤적 | JSON `{complete, reason, missing_steps}` |
-| Loop Breaker Tier 1~2 | 필수 | 매 행동 뒤 | 행동과 화면 관측의 반복 횟수 | 모달리티/전략 변경 강제 |
+| Loop Breaker Tier 1\~2 | 필수 | 매 행동 뒤 | 행동과 화면 관측의 반복 횟수 | 모달리티/전략 변경 강제 |
 | Loop Breaker Tier 3 (Reflection Agent) | 필수 | 매 Manager 행동 뒤 | 과제 설명 + 현재 궤적(화면, 추론, 행동) | 구조화된 신호, 그중 Strategy = KEEP / SWITCH |
 | Search Agent (Searcher) | 온디맨드 | Manager 가 절차를 모를 때 `call_search_agent` | "How to" 질의 1개 | 요약된 튜토리얼 텍스트 |
 | Coding Agent (Coder) | 온디맨드 | 대량 편집(20 셀/줄 이상), 계산, GUI 경로가 막힘 | 하위 과제 | Python/Bash 실행 보고(독립 예산 20 스텝) |
@@ -83,7 +83,7 @@ CAP 는 "어떻게 실행할지"가 아니라 **"끝났다고 하려면 무엇�
 **(a) Completion Gate** - Manager 자신의 프롬프트 안에서 도는 자기 점검.
 
 1. 첫 스텝(또는 과제가 바뀔 때)에 지시문에서 성공 기준 `C = {c_1..c_K}` 를 뽑는다. Manager 프롬프트는
-   1~3개를 요구한다. 기준은 UI 에서 관찰 가능한 문장이어야 한다(버튼 라벨, 목록 속 파일명, 토글 상태,
+   1\~3개를 요구한다. 기준은 UI 에서 관찰 가능한 문장이어야 한다(버튼 라벨, 목록 속 파일명, 토글 상태,
    UI 요소의 유무, 대화상자 제목). 직접 관찰이 안 되면 관찰 가능한 대리 지표로 다시 쓴다. 정확한 값(hex
    색, 글꼴 크기, 설정 키, 파일 내용)이 필요한 기준은 `[EXACT CHECK]` 로 표시한다.
 2. 매 스텝, 기준마다 **보이는 증거만으로** 상태를 갱신한다. `[EXACT CHECK]` 기준은 화면에서 읽히는 실제
@@ -171,7 +171,7 @@ Judge 가 `done` 을 두 번 거절했고, 그 사이에 Manager 는 Searcher �
 | Tier 3: Reflection-Driven Judge | 외부 모델이 최근 궤적을 보고 Strategy = SWITCH 를 냄 | 스텝 t+1 에 반복된 행동을 blacklist 하고 대안을 고르게 하는 지시를 주입 | click -> type, GUI 행동 -> `call_coding_agent` |
 
 - 반복만으로는 과제가 불가능하다는 뜻이 아니다. `agent.fail()` 은 별도의 실현 가능성 증거가 있어야 한다.
-- Tier 1~2 는 Manager 시스템 프롬프트의 "Hard Loop Breaker (MANDATORY)" 규칙으로 들어가 있다(부록 A.7.3).
+- Tier 1\~2 는 Manager 시스템 프롬프트의 "Hard Loop Breaker (MANDATORY)" 규칙으로 들어가 있다(부록 A.7.3).
 - Tier 3 의 Reflection Agent(부록 A.7.1)는 과제 설명과 궤적(스텝별 화면, 추론, 행동)을 받아 라벨 줄로
   답한다: Progress signal(직전 스텝 이후 눈에 보이게 바뀐 것 또는 "no visible change"), Outcome
   signal, Loop signal(같은 시도 2회 이상 또는 같은 화면 3회인지 yes/no + 증거), Feasibility signal
@@ -194,7 +194,7 @@ flowchart TD
 ```
 
 읽는 법: 아래로 갈수록 보는 범위가 넓어진다. Tier 1 은 행동 하나, Tier 2 는 화면 상태의 재방문, Tier 3 은
-궤적 전체의 패턴이다. Tier 1~2 는 횟수 규칙이고 Tier 3 만 모델 호출이 추가로 든다.
+궤적 전체의 패턴이다. Tier 1\~2 는 횟수 규칙이고 Tier 3 만 모델 호출이 추가로 든다.
 
 ### 4. Search Agent
 
@@ -206,8 +206,8 @@ Manager 가 `search(query)` 를 UI primitive 와 같은 행동 공간에서 부�
 
 ### 5. 그 밖의 Manager 규칙 (부록 A.7.3)
 
-- Feasibility Management: 불확실한 전제에 걸린 지시는 전제 1~3개를 꼽아 처음 1~3 스텝에 탐침하고,
-  6~8 행동이 지나도 긍정 증거가 없으면 `agent.fail()`.
+- Feasibility Management: 불확실한 전제에 걸린 지시는 전제 1\~3개를 꼽아 처음 1\~3 스텝에 탐침하고,
+  6\~8 행동이 지나도 긍정 증거가 없으면 `agent.fail()`.
 - Manager 의 매 스텝 출력 형식: Completion Gate(기준, 증거 확인, 실현 가능성, DONE/FAIL/CONTINUE) ->
   직전 행동 검증 -> 스크린샷 분석 -> 다음 행동(자연어) -> Grounded Action(API 호출 한 줄).
 - 계층적 하위 과제 분해는 쓰지 않는다(iterative planning mode).
@@ -322,8 +322,8 @@ LF = 실패 과제 중 루프가 있던 비율, LA = 전체 과제 중 루프가
 
 - Judge 와 Reflection Agent 가 Manager 와 **같은 백본**이다. 독립된 눈이라기보다 같은 모델을 다른
   프롬프트와 낮은 온도로 한 번 더 부르는 것이다. 논문이 관련 연구로 인용한 "MLLM 검증기의 agreement
-  bias" 가 그대로 남을 수 있고, CAP 를 켜도 DONE 정확도가 70~74% 에 머무는 것과 맞는다.
-- Completion Gate 와 Loop Breaker Tier 1~2 는 Manager 프롬프트 안의 규칙이다. "화면이 같다(≈)"를
+  bias" 가 그대로 남을 수 있고, CAP 를 켜도 DONE 정확도가 70\~74% 에 머무는 것과 맞는다.
+- Completion Gate 와 Loop Breaker Tier 1\~2 는 Manager 프롬프트 안의 규칙이다. "화면이 같다(≈)"를
   코드로 비교하는지 모델이 판단하는지 본문에서 찾지 못했다. 프롬프트 규칙이라면 준수 여부는 모델에 달렸다.
 - FDF 는 실패 과제가 분모라서, 성공률이 오르면 남는 실패가 "어려운 완료 착각" 위주가 되어 비율이
   오히려 높아 보일 수 있다. 86% 를 "agent 실패의 일반적 원인 분포"로 옮겨 말하려면 100 스텝, 이 두 백본,
@@ -366,7 +366,7 @@ LF = 실패 과제 중 루프가 있던 비율, LA = 전체 과제 중 루프가
 
 **기억할 수치의 뜻**
 
-- 같은 모델에게 "정말 끝났나"를 엄격한 프롬프트로 다시 물어도 완료 선언의 정확도는 70~74% 였다.
+- 같은 모델에게 "정말 끝났나"를 엄격한 프롬프트로 다시 물어도 완료 선언의 정확도는 70\~74% 였다.
   모델 판정을 확인 게이트로 삼으면 안 되고, CV 점수와 OCR 대조가 최종 판정이어야 한다는 계약을 뒷받침한다.
 - 검증을 넣으면 예산이 빡빡한 구성에서는 성공률이 떨어지기도 했다. 검증 비용(호출 수, latency)을
   정확도와 함께 재야 한다는 벤치 원칙과 같은 이야기다.
@@ -376,7 +376,7 @@ LF = 실패 과제 중 루프가 있던 비율, LA = 전체 과제 중 루프가
 ## 확인하지 못한 것
 
 - 화면 동일성(`≈`) 판정 방법: 픽셀/해시 비교인지 모델 판단인지 본문과 부록에서 찾지 못했다.
-- 성공 기준 개수 K 의 실제 분포. 프롬프트는 1~3개를 요구하지만 실측 통계는 없다.
+- 성공 기준 개수 K 의 실제 분포. 프롬프트는 1\~3개를 요구하지만 실측 통계는 없다.
 - Judge 의 거절 횟수 분포, 거절 중 잘못된 거절(false negative)의 비율.
 - 지연 시간(latency) 수치. 논문에 없다.
 - Figure 3 의 Sonnet 4.6 LF 감소 후 값(9.1%)은 본문에 없고 그림에만 있다. 교차 검토에서 그림으로

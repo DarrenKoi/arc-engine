@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM-3D Print</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# LLM-3D Print: Large Language Models to monitor and control 3D printing\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Yayati Jadhav, Peter Pak, Amir Barati Farimani / Carnegie Mellon University |\n| 발표 | Additive Manufacturing 114, 105027, 2025년 9월. arXiv:2408.14307 v3, 2025년 9월 |\n| 링크 | [저널 DOI](https://doi.org/10.1016/j.addma.2025.105027), [출판사 서지와 초록](https://www.sciencedirect.com/science/article/pii/S2214860425003926), [arXiv 초록](https://arxiv.org/abs/2408.14307), [v3 HTML](https://arxiv.org/html/2408.14307v3), [v3 PDF](https://arxiv.org/pdf/2408.14307v3) |\n| 성격 | 동료심사 연구. 두 프린터, 두 재료, 엔지니어 14명의 판독 비교와 네 형상의 압축 시험 |\n| 읽은 범위 | 저널 서지·초록, arXiv v3 본문 전문과 부록의 프롬프트·전문가 주석. 방법 및 수치 위치는 v3 기준 |\n\n## 한 줄 요약\n\n프린터가 층이나 구간 끝에서 멈추면 VLM이 영상을 판독하고, 계획·실행 에이전트가 장비 상태를 조회해 다음 층의 분출·온도·속도 등을 조정한다. [arXiv v3 §1–3](https://arxiv.org/html/2408.14307v3)\n\n## 풀려는 문제\n\n재료 압출(MEX)은 가열한 재료를 층별로 쌓아 형상을 만든다. 분출 불량이나 뒤틀림을 늦게 발견하면 재료를 더 쓰고도 전체 부품을 버려야 한다. 카메라 검사와 고정된 조건표는 특정 형상·소재·장치에서 다시 맞춰야 할 수 있다. 논문은 이미지와 장비 상태를 함께 읽는 범용 모델로 결함을 찾고, 온라인에서 바꿀 수 있는 설정을 조정하는 방법을 시험했다. [arXiv v3 §1](https://arxiv.org/html/2408.14307v3#S1)\n\n## 방법론\n\n1. **측정 시점을 장비가 만든다.** 프린터 제어용 명령인 G-code에 따라 한 층 또는 지정 구간을 만들고 인쇄를 일시 정지한다. 헤드를 치운 상태에서 위·앞 방향 카메라로 출력물을 찍는 구조다. 장비 설정 절에서는 실제 판독에 전달한 상부 영상도 설명한다. 물체 설명과 현재·직전 층의 프레임을 GPT-4o 같은 시각언어 모델(VLM)에 주고, 직전에 이미 다룬 흔적과 새 결함을 구분하도록 유도한다. 출력은 분출 불량, 실 끌림, 층 분리 등 관찰된 증상과 그 위치를 구조화한 설명이다. [arXiv v3 §2.1, §3](https://arxiv.org/html/2408.14307v3)\n2. **감독 에이전트가 진단에 필요한 상태를 모은다.** 현재 프레임, 결함, 이미 확인한 상태 및 실행 응답은 공용 상태 사전에 쌓인다. 감독 에이전트는 문제가 있으면 정보 계획기를 호출한다. 계획기는 고정된 추론 프롬프트를 관찰에 맞게 바꾸는 어댑터와 구체적인 조회 절차를 작성하는 모듈로 구성된다. 조회 실행기는 프린터 API로 온도, 속도, 재료 분출량 등 진단에 필요한 실제 값을 얻는다. [arXiv v3 §2.2–2.4, Fig. 2](https://arxiv.org/html/2408.14307v3#S2)\n3. **상태 조회와 변경 계획을 분리한다.** 해결 계획기는 증상과 방금 읽은 설정을 보고 어떤 값에 손댈지 결정한다. 예를 들어 적게 분출되는 이유를 추정할 때, 영상만 보고 온도를 단정하기보다 현재 온도나 공급량을 조회할 수 있다. 변경 실행기는 사전에 정의한 Python API 도구로 명령이나 매크로를 실행한다. ReAct(추론과 도구 실행을 번갈아 하는 방법)를 사용해 응답이 불충분하면 호출 방법을 다시 판단한다. 장비 명세를 통째로 넣었던 초기 실험에서 원치 않는 종료가 발생해, 연구진은 종료·재시작·영구 변경 명령을 모델에 건넨 요약에서 제외했다. [arXiv v3 §2.3–3](https://arxiv.org/html/2408.14307v3)\n4. **응답을 확인하고 다음 층에서 다시 관찰한다.** 감독 에이전트가 설정과 제어 응답을 확인한 뒤 인쇄를 재개한다. 다음 측정 시점에 새 영상이 들어오므로 전 층에서 바꾼 조건의 효과를 질적으로 다시 판단할 수 있다. 방법 절에는 전 반복에 공통으로 쓰는 영상 품질 목적식이나 보편적인 수렴 기준이 나와 있지 않다. 형상을 압축해 잰 최대 하중과 사람이 붙인 결함 주석은 사후 비교에 사용했다. [arXiv v3 §2, §4.4, §5.2](https://arxiv.org/html/2408.14307v3)\n\n```mermaid\nflowchart TD\n    A[\"층 또는 구간 끝에서 일시 정지하고 촬영\"] --> B[\"VLM이 이번과 직전 프레임에서 결함 관찰\"]\n    B --> C{\"진단할 결함이 있는가?\"}\n    C -->|예| D[\"정보 계획과 API 조회로 현재 설정 수집\"]\n    D --> E[\"해결 계획을 만들고 변경 명령 실행\"]\n    E --> F[\"응답과 설정을 확인하고 인쇄 재개\"]\n    C -->|아니오| F\n    F --> G{\"다음 측정 구간이 있는가?\"}\n    G -->|예| A\n    G -->|아니오| H[\"완성 부품과 실행 기록\"]\n```\n\n바깥 루프는 인쇄가 진행되면서 새 프레임을 만드는 주기다. 안쪽 분기에서는 문제를 발견한 경우에만 추가 상태를 읽고 수정안을 실행한다. 새 층을 관찰할 수는 있어도 이미 쌓인 층이 다시 만들어지지는 않는다. [arXiv v3 §1–3, Fig. 2](https://arxiv.org/html/2408.14307v3)\n\n## 실험과 수치\n\n| 측정 | 평가 설정 | 원문 위치 |\n| --- | --- | --- |\n| 프린터 2종, 재료 2종, 모델 2종 | 서로 다른 센서 구성에서 PLA·TPU를 사용하고 GPT-4o 및 GPT-4.1로 평가. 조건 전체를 교차한 실험으로 해석할 수 없다 | [v3 §3, §4.3](https://arxiv.org/html/2408.14307v3) |\n| 층당 처리 15–45초 | 결함의 복잡도 및 관련 API 조회 성공 여부에 따라 변하며 한 층의 분석·제어 처리 시간으로 보고했다 | [v3 §5.3](https://arxiv.org/html/2408.14307v3#S5.SS3) |\n| 엔지니어 14명 | GPT-4o가 분석·조정했던 다층 출력의 결함을 여러 숙련도의 엔지니어가 판독. 모델과 사람을 전문가 주석과 각각 비교 | [v3 §5.2, Fig. 8b–9](https://arxiv.org/html/2408.14307v3#S5.SS2) |\n| 최대 압축 하중 비율 5.06배(사각), 1.60배(육각 셀), 1.34배(반구), 2.46배(오제틱 구조) | 네 형상에서 기준 출력과 LLM 조정 출력 비교. 조정 프롬프트는 압축에 견디는 방향의 강화를 추가로 지시. 사각 형상 약 0.8 kN → 4.0 kN 초과 | [v3 §4.4, Fig. 6](https://arxiv.org/html/2408.14307v3#S4.SS4) |\n\n## 한계와 주의\n\n- **저자가 밝힌 한계.** 영상을 압축·축소하면 세부 결함을 판독하기 어렵다. 층 이동처럼 출력물을 버려야 복구할 수 있는 결함은 교정 대상에서 제외했다. 슬라이싱 단계에서 고정되는 일부 설정은 인쇄 중 바꿀 수 없다. 영상 수집 간격을 여러 층으로 늘리는 방안은 호출량을 줄이기 위한 제안이다. [arXiv v3 §3, §4.3, §5.2–5.3](https://arxiv.org/html/2408.14307v3)\n- **해석상 한계.** 엔지니어 비교는 출력 영상에 붙인 결함 라벨을 비교한다. 현장에서 전체 인쇄 작업을 수행하는 사람과 모델의 성공률 비교는 아니다. 압축 시험에는 강도를 높이도록 하는 별도 목표를 사용했다. 위 배율을 일반적인 영상 진단의 효과나 범용 재료 성능에 적용하기 어렵다. 실행에 앞선 명령 요약과 별도로 값 범위를 어댑터가 어떻게 강제했는지는 논문에서 확인하지 못했다. [arXiv v3 §3, §4.4, §5.2](https://arxiv.org/html/2408.14307v3)\n- **조사 문서와 비교.** 층당 15–45초는 한 층을 처리하는 데 드는 시간이다. 해당 층을 물리적으로 출력하는 전체 시간과 구분한다. 이 사례에서 즉시 결함을 판정하는 주체는 VLM이고, 전문가 주석과 압축 측정은 연구 평가에 사용됐다. [v3 §4.4, §5.2–5.3](https://arxiv.org/html/2408.14307v3)\n\n## arc-engine 에 주는 시사점\n\n녹화의 전후 프레임을 timeline에서 같은 이벤트에 연결하고, `workflow.json`에 설정 변경의 근거와 기대 화면을 적는다. 출력 실패를 놓치지 않도록 단계별 확인 게이트에서 화면 변화를 다시 관찰한다. 논문의 실시간 조정 효과를 참고하더라도 장비 값 변경과 실제 입력 권한은 정해진 단계에 묶는다.\n\n클릭은 결정적 단계 → 모호할 때만 VLM 1회 → CV 확정 → OCR 확인을 거친다. 대상 창과 영역은 실제 입력 직전에 다시 검사하며, `SAFE_MODE`에서는 어댑터가 출력을 막는다. 장비 응답에 따라 명령을 자유롭게 다시 만드는 ReAct 흐름은 녹화 증거와 기대 화면으로 제한된 재생 범위를 벗어난다.\n\n## 확인하지 못한 것\n\n출판사 최종판의 HTML 본문·PDF 직접 열람은 HTTP 403으로 막혔다. arXiv v3 전문을 읽었으나 저널판의 절 번호, 도표 및 문구가 v3와 동일한지는 대조하지 못했다.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

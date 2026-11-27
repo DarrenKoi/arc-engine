@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microscope agent eval</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# Microscope agent eval: Agentic self-driving microscopy benchmarks support qualification but do not necessarily generalize to unseen tasks\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Nathan S. Johnson, Ian Abshire / 연구용 현미경 제조사의 연구 조직 |\n| 발표 | arXiv:2608.05266v1, 2026년 8월 5일 |\n| 링크 | [arXiv 초록](https://arxiv.org/abs/2608.05266) · [HTML 전문](https://arxiv.org/html/2608.05266v1) · [PDF](https://arxiv.org/pdf/2608.05266v1) · [보충 자료와 저자 저장소](https://github.com/natertott/agentic_microscopy_benchmarks_XRM) |\n| 성격 | 프리프린트. 시뮬레이터와 실물 현미경을 사용한 에이전트 평가 연구. 53개 벤치마크, 에이전트 구성 105개, 실행 1,949건, 별도 실물 검증 과제 5개 |\n| 읽은 범위 | arXiv 초록, HTML/PDF의 본문, 보충 PDF의 상태·검사·과제 정의 |\n\n## 한 줄 요약\n\n현미경 에이전트의 알려진 과제를 점검하는 데는 벤치마크가 쓸 만했지만 과제 자체가 처음 등장하면 구성값만으로 합격 여부를 예측하는 성능이 무작위에 가까웠다.\n\n## 풀려는 문제\n\n어떤 모델과 도구 구성이 이미 정의한 작업에 적합한지 검사하는 문제와, 신규 작업에서도 그 구성이 우수할지 예측하는 문제는 필요한 데이터가 다르다. 저자는 모델 종류, 에이전트 수, 검색 설정을 바꿔가며 합격 여부와 실패 이유를 기록했다. 같은 데이터를 두 가지 방식으로 나눠 알려진 과제의 새 구성과 과제 자체가 처음인 경우를 각각 예측해 차이를 확인했다. [논문 §1·§2.3](https://arxiv.org/html/2608.05266v1#S2.SS3)\n\n## 방법론\n\n### 1. 같은 도구를 쓰되 계획과 작업을 담당하는 주체를 바꾼다\n\nReAct는 에이전트가 현재 상황을 판단해 도구를 부르고 결과를 보고 다음 행동을 고르는 방식이다. 단일 에이전트는 한 대화 맥락에서 계획과 호출을 모두 처리한다. 2개 에이전트 구성에서는 감독자가 계획을 만들고 작업자 한 명에게 넘긴다. 3개 구성은 장비 제어 담당과 영상 분석 담당이 따로 있다. 감독자와 작업자는 역할 프롬프트와 권한이 다르며, 작업 목록, 최근 대화, 생성된 파일, 도구 반환값, 재시도 횟수 등을 공용 상태로 전달한다. RAG는 질의에 맞는 작업 절차나 시료 문서를 검색해 현재 맥락에 넣는 방식이다. [논문 §5.1·§5.3](https://arxiv.org/html/2608.05266v1#S5.SS1)\n\n제어의 입력은 구조화된 MCP 도구 호출이다. MCP는 에이전트가 이름과 인자 스키마를 바탕으로 외부 도구를 부르는 인터페이스다. 논문 시스템은 현미경 제어, 레시피 처리, 기하 계산, 영상 분석, 파일 처리, Python 실행을 각각 맡는 서버 여섯 개를 썼다. 공통 제어 API를 제공하는 시뮬레이터로 넓게 시험하고, 실물 워크플로는 별도로 실행했다. 장비 제어에 필요한 기하 계산은 보정 정보가 있는 도구가 수행할 수 있었다. [논문 §2.6·§5.1](https://arxiv.org/html/2608.05266v1#S5.SS1)\n\n### 2. 합성 합격과 진단 항목을 함께 저장한다\n\n테스트 정의에는 프롬프트, 필수 도구·에이전트, 산출물 형식, 수치 허용 오차, 호출·시간 예산을 넣을 수 있다. 예를 들어 출력 파일에 기대 수치가 있어도 지정한 작업을 누락하거나 시간 예산을 넘기면 합격 조건을 모두 충족하지 못한다. 합성 합격은 각 과제에 등록한 필수 검사의 논리곱이다. 각 검사의 결과, 실행 시간, 토큰, 도구 호출 횟수, 검색한 문서 ID도 남기므로, 결과는 맞았지만 호출 규칙을 어긴 경우와 호출 규칙을 지켰지만 측정이 틀린 경우를 구분할 수 있다. [논문 §5.5–5.6](https://arxiv.org/html/2608.05266v1#S5.SS5) · [보충 자료 Tables 3–5](https://github.com/natertott/agentic_microscopy_benchmarks_XRM/blob/main/SupplementaryInformation.pdf)\n\n### 3. 예측 대상에 따라 교차검증의 묶음을 바꾼다\n\n대리모델은 과제 실행 한 번의 합성 합격 확률을 추정하는 분류기다. 실행 전 입력에는 모델 종류, 에이전트 수, 온도, 검색 깊이, 유사도 임곗값, 문맥 길이와 재귀 한도 등을 기록했다. 실제로 불러온 문서 ID는 실행 전에는 알 수 없어 별도 진단용 입력에만 넣었다. 선형 기준으로는 L2 정규화 로지스틱 회귀를, 설정의 비선형 효과와 상호작용을 잡는 후보로는 랜덤포레스트를 사용했다. [논문 §5.7–5.9](https://arxiv.org/html/2608.05266v1#S5.SS7)\n\n- **구성을 통째로 빼는 검증.** 같은 구성 해시를 가진 실행은 같은 fold에 배치한다. 동일 과제는 다른 구성으로 학습에도 등장할 수 있고 과제 ID를 입력에 넣는다. 알려진 과제를 처음 보는 구성으로 실행했을 때의 예측력이다.\n- **과제를 통째로 빼는 검증.** 같은 과제 ID의 실행을 모두 같은 fold에 넣고 과제 ID 특성도 입력에서 제거한다. 과제에 관한 다른 설명 특성은 사전에 넣지 않았으므로, 기록된 구성만으로 신규 과제 합격을 가려내는지를 본다.\n\n두 검증은 최대 5개 fold를 사용한다. ROC-AUC는 합격 실행을 불합격 실행보다 높게 순위 매기는 능력을 뜻하며 0.5는 무작위에 해당한다. [논문 §5.10](https://arxiv.org/html/2608.05266v1#S5.SS10)\n\n### 4. 검색 로그로 문서를 점검하고 새로 실행해 비교한다\n\n문서마다 검색 여부 × 합격 여부의 2×2 표를 만든다. Fisher 정확검정과 다중 비교 보정으로 검토 후보를 찾은 뒤, 오래됐거나 현재 역할 분담과 맞지 않는 문서는 사람이 보고 제거했다. 검색기에서 어떤 문서를 받는지는 과제와 현재 상태에도 영향을 받으므로, 실패 실행에서 자주 검색됐다는 사실만으로 그 문서를 삭제하지 않았다. 이후 Claude Sonnet 4의 온도를 0으로 두고 검색 깊이 1, 유사도 임곗값 0.8인 원본·축소 RAG를 각각 단일·2개 에이전트에 붙였다. RAG를 끈 단일 에이전트를 포함해 후보 다섯 개를 새로 비교했다. 표준 세트와 별도 실물 과제에서 결과와 비용을 같이 측정했다. [논문 §2.4–2.6·§5.11–5.13](https://arxiv.org/html/2608.05266v1#S5.SS11)\n\n```mermaid\nflowchart TD\n    A[\"과제 정의와 에이전트 구성\"] --> B[\"구조화된 도구 호출로 실행\"]\n    B --> C[\"결과값, 산출물, 경로, 예산 검사\"]\n    C --> D[\"합격과 개별 검사 및 검색 로그\"]\n    D --> E[\"구성 단위 분할, 알려진 과제에서 평가\"]\n    D --> F[\"과제 단위 분할, 신규 과제에서 평가\"]\n    D --> G[\"검색 문서 검토와 후보 구성 선정\"]\n    G --> H[\"표준 과제와 별도 실물 과제에서 직접 비교\"]\n```\n\n위쪽은 한 번의 실행을 합격 여부와 로그로 바꾸는 경로다. 가운데 두 분기는 같은 기록으로 서로 다른 종류의 예측을 검증한다. 오른쪽 경로는 예측과 검색 분석을 바탕으로 후보를 고른 뒤 실제 과제를 다시 실행하는 절차다.\n\n## 실험과 수치\n\n| 지표 | 수치 | 평가 설정과 원문 위치 |\n| --- | --- | --- |\n| 전체 기록 | 구성 105개, 실행 1,949건, 검색 49,109건 | 표준 과제 53개·7개 묶음. 구성과 과제의 모든 조합을 실행한 설계는 아니다. [§2.1·§5.2](https://arxiv.org/html/2608.05266v1#S2.SS1) |\n| 에이전트 수 비교 | 단일 구성이 대응하는 2개 구성보다 테스트당 최대 10,000토큰 절약 | 공통 15과제, LLM 5종에 1·2·3개 구성 비교. 3개 구성은 합격률 개선이 일관되지 않았다. [§2.2·Fig. 2](https://arxiv.org/html/2608.05266v1#S2.SS2) |\n| 구성 제외 ROC-AUC | L2 로지스틱 회귀 0.54, 랜덤포레스트 0.78 | 구성 해시 단위 분할, 알려진 과제 ID 입력. [Table 1](https://arxiv.org/html/2608.05266v1#S2.T1) |\n| 과제 제외 ROC-AUC | L2 로지스틱 회귀 0.53, 랜덤포레스트 0.55 | 과제 ID 단위 분할, ID 특성 제외. §2.3 본문은 두 모델을 모두 0.55로 적어 Table 1의 회귀 결과를 인용했다. [Table 1 및 §2.3](https://arxiv.org/html/2608.05266v1#S2.SS3) |\n| 후보 구성 재실행 | 후보 5개, 표준 53과제와 실물 검증 5과제 | Claude Sonnet 4. 단일·2개 구성에 원본·축소 RAG를 붙이고 단일 no-RAG 기준과 비교. 관측 합계로는 단일 축소 RAG가 가장 높았고, 표준 세트에서는 no-RAG 기준도 비슷했다. [§2.5·Fig. 5](https://arxiv.org/html/2608.05266v1#S2.F5) |\n| 실물 검증의 정답 예시 | 시료 치수 기준 각 29 mm, 노출 시간 기준 5 ± 0.25초, 결함 수 기준 5개 | 보고된 합격률과 구별되는 과제별 기준값. 별도 실물 과제 5개에 각각 3회 반복. [Table 2·§5.13](https://arxiv.org/html/2608.05266v1#S2.T2) |\n\n조사 문서의 구성 105개와 실행 1,949건은 원문과 일치한다. 신규 과제 성능의 예측 한계는 이 연구에서 기록한 구성 변수와 과제 제외 검증에 해당한다. [논문 §2.1·§2.3](https://arxiv.org/html/2608.05266v1#S2.SS3)\n\n## 한계와 주의\n\n- **저자가 밝힌 한계.** 과거 실행을 모은 불균형 데이터다. 모델·프롬프트·소프트웨어와 실험 환경이 연구 중 변했고 반복 실행이 완전히 독립적이지 않았다. 특정 모델과 다중 에이전트 구현의 호환 문제도 있었다. [논문 §3.3](https://arxiv.org/html/2608.05266v1#S3.SS3)\n- **해석할 때 주의할 점.** 특정 도구를 요구한 테스트는 실제 결과가 맞아도 실행 경로가 달랐으면 불합격일 수 있다. 신규 과제 분류기의 입력에서 과제 유형이나 필요한 도구 수 같은 설명 변수를 쓰지 않았으므로, 그런 정보를 추가한 예측기의 성능은 이 실험에서 확인할 수 없다. 실물 5과제는 직접 검증 사례이고, 신규 작업 전체에서 구성의 순위가 유지되는지는 판단하기 어렵다. [논문 §2.2·§3.1·§5.10](https://arxiv.org/html/2608.05266v1#S3.SS1)\n\n## arc-engine 에 주는 시사점\n\n녹화 프레임을 timeline으로 만들고 `workflow.json`에 단계와 기대 화면을 적은 뒤, 확인 게이트 재생에서 결과와 경로를 각각 기록할 수 있다. 같은 종합 실패라도 창·영역 확인 실패, 좌표 확정 실패, OCR 불일치, 기대 화면 미도달을 따로 남기면 어떤 단계가 회귀했는지 찾을 수 있다. 기존 워크플로의 회귀 검사와 처음 보는 워크플로의 평가는 과제 단위로 나눠야 한다. 같은 과제의 다른 녹화가 양쪽에 섞이면 새 과제에 대한 근거가 약해진다.\n\n논문의 제어 경로는 MCP를 이용한다. 보정 계산과 합격 판정을 별도 도구에 두고 호출 한도와 실행 기록을 남기는 부분은 가져올 만하다. arc-engine의 GUI에서 결정적 단계 → 모호할 때만 VLM 1회 → CV 확정 → OCR 확인의 순서를 적용하고 입력 직전 창과 영역을 재확인한다. 예측 점수나 최종 응답으로 확인 게이트를 통과시키면 프레임에 근거한 재생 계약을 어긴다.\n\n## 확인하지 못한 것\n\n공개 로그로 Table 1을 다시 계산하거나 실물 워크플로를 재현하지 않았다. §2.3과 Table 1에서 과제 제외 로지스틱 회귀 AUC가 다르게 보고된 이유는 원문에 설명되어 있지 않다.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

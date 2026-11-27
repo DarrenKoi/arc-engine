@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPRO</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --text: #1f2328; --muted: #646b75;
+  --line: #e2e0d8; --accent: #1f6f5c; --accent-soft: #e4f1ec; --code: #f1efe8;
+  --warn: #9a5b00; --warn-soft: #fbf1dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1c1f23; --text: #e6e3dc; --muted: #9aa1ab;
+    --line: #30343a; --accent: #6fcfb3; --accent-soft: #1d2f2a; --code: #24282d;
+    --warn: #f0c070; --warn-soft: #33290f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.75 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+nav.toc a.home { border: 0; padding-left: 0; margin-bottom: 12px; font-weight: 600; color: var(--accent); }
+nav.toc a.sub { padding-left: 22px; font-size: 13px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 24px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 56px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 10px; }
+h4 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); }
+p, li { max-width: 74ch; }
+a { color: var(--accent); }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { font-variant-numeric: tabular-nums; }
+.meta td:first-child { width: 120px; color: var(--muted); white-space: nowrap; }
+.meta th { display: none; }
+figure.dia { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+figure.dia svg { max-width: 100%; height: auto; }
+figure.dia figcaption { font-size: 12px; color: var(--muted); text-align: left; margin-bottom: 8px; letter-spacing: .04em; }
+section.lead { background: var(--accent-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 28px 0; }
+section.lead h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+section.lead p { font-size: 18px; line-height: 1.7; margin: 6px 0 12px; }
+section.caution { background: var(--warn-soft); border-radius: 12px; padding: 4px 22px 10px; margin: 40px 0 0; }
+section.caution h2 { border: 0; margin-top: 14px; padding-top: 0; color: var(--warn); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.card { display: block; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; color: var(--accent); margin-bottom: 4px; }
+.card span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.card em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 20px 16px 72px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  nav.toc a.sub { display: none; }
+  h1 { font-size: 24px; }
+}
+@media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="doc"></main>
+</div>
+<script id="src" type="application/json">"# OPRO: Large Language Models as Optimizers\n\n| 항목 | 내용 |\n| --- | --- |\n| 저자 / 소속 | Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc V. Le, Denny Zhou, Xinyun Chen / 산업계 연구팀, 소속은 전문 첫 페이지 참조 |\n| 발표 | ICLR 2024, 2024년 5월 · arXiv:2309.03409, 2023년 9월 초판, 2024년 4월 v3 |\n| 링크 | [ICLR 논문 페이지](https://proceedings.iclr.cc/paper_files/paper/2024/hash/3339f19c5fcee3ad74502947a32be9e6-Abstract-Conference.html) · [arXiv 초록](https://arxiv.org/abs/2309.03409v3) · [v3 전문](https://arxiv.org/html/2309.03409v3) |\n| 성격 | 동료심사 학회 논문. 선형 회귀, 외판원 문제(TSP), GSM8K와 Big-Bench Hard 23개 과제의 프롬프트 최적화 |\n| 읽은 범위 | ICLR 논문 페이지, arXiv 초록, v3 HTML 판의 본문 및 실험 관련 부록 |\n\n## 한 줄 요약\n\n후보와 실측 점수의 이력을 프롬프트에 담으면, LLM이 다음 후보를 내고 외부 반복문이 채점과 예산을 관리할 수 있다.\n\n## 풀려는 문제\n\n프롬프트 문장이나 방문 순서처럼 후보를 문자열로 표현하는 과제에서는 기울기를 바로 구하기 어렵다. 과제마다 전용 후보 수정 규칙을 만드는 비용도 든다. OPRO(Optimization by PROmpting)는 과제와 점수를 자연어로 설명하고 후보 이력을 예시로 주면, LLM이 더 나은 후보의 패턴을 추론할 수 있다고 가정한다. [§1–2](https://arxiv.org/html/2309.03409v3#S2)\n\n## 방법론\n\n```mermaid\nflowchart TD\n    A[\"목적과 제약, 초기 후보\"] --> B[\"외부 평가기로 후보 채점\"]\n    B --> C[\"후보와 점수 이력 갱신\"]\n    C --> D{\"개선 정체 또는 반복 예산 소진?\"}\n    D -->|\"계속\"| E[\"과제 예시와 상위 후보로 메타 프롬프트 구성\"]\n    E --> F[\"최적화 LLM이 새 후보를 여러 개 출력\"]\n    F --> B\n    D -->|\"종료\"| G[\"평가 이력에서 최선의 후보 확인\"]\n```\n\n메타 프롬프트를 받는 모델은 제안을 만든다. 평가기는 각 제안을 실제로 시험해 점수를 붙이고, 반복문은 새 점수를 다음 요청의 입력에 반영한다. [§2, Fig. 2](https://arxiv.org/html/2309.03409v3#S2)\n\n1. **후보와 평가기를 정한다.** 입력은 후보 표현, 탐색 방향, 제약과 반환 형식이다. 예를 들어 회귀에서는 기울기와 절편 한 쌍을 받아 고정된 합성 데이터에 대한 오차를 계산한다. TSP에서는 도시의 방문 순열을 받아 경로 길이를 계산한다. 프롬프트 최적화에서는 후보가 자연어 지시문이고, 목적값은 그 지시문을 사용했을 때의 정답률이다. [§3–4](https://arxiv.org/html/2309.03409v3#S3)\n2. **역할이 다른 두 모델을 연결한다.** 최적화 LLM은 새 지시문을 작성한다. 채점용 LLM은 해당 지시문을 문제 앞·뒤 또는 답변 시작 위치에 붙인 문항을 풀고, 평가 코드는 그 답을 정답과 비교해 정확도를 계산한다. 두 역할은 같은 모델 계열이나 다른 모델이 맡을 수 있다. 회귀와 경로 실험은 모델 대신 수치 검사를 직접 실행한다. [§4.1, Appendix B](https://arxiv.org/html/2309.03409v3#S4.SS1)\n3. **메타 프롬프트를 갱신한다.** 메타 프롬프트는 후보 작성 모델이 받는 요청이다. 목표와 제약, 출력 형식, 후보와 점수 이력을 함께 담는다. 프롬프트 실험의 기본값은 상위 후보 20개를 점수 오름차순으로 제시하고 학습 문항과 정답 예시 3개를 넣는 것이다. 점수는 정수 정확도로 표기해 후보 간 점수 차이도 보여준다. 예시에 지시문을 삽입할 자리를 표시해 모델이 어떤 문장을 써야 할지 알려준다. [§4.2, §5.1, §5.3 및 Appendix C](https://arxiv.org/html/2309.03409v3#S4.SS2)\n4. **한 번에 여러 후보를 만들어 평가한다.** 프롬프트 실험의 기본값은 같은 메타 프롬프트에서 후보 8개를 샘플링하는 것이다. 제안에는 온도 1.0을 써서 문구를 다양하게 만들고, 채점 쪽은 온도 0에서 답을 생성한다. GSM8K에서는 같은 학습 부분집합을 계속 써서 후보 점수를 비교한다. 새 후보의 점수를 이력에 넣고 다음 반복의 상위 기록을 다시 계산한다. 개선 정체 또는 반복 상한에서 탐색을 끝낸 뒤, 찾은 지시문을 별도의 테스트 분할에서 평가한다. [§2, §5.1–5.3](https://arxiv.org/html/2309.03409v3#S5)\n5. **메타 프롬프트와 초기화의 영향을 비교한다.** 저자들은 이력을 역순이나 무작위로 주는 조건, 점수 없는 이력, 과제 예시를 빼는 조건을 비교했다. 대표 실험에서는 기본 오름차순, 점수 표기, 짧은 과제 예시가 유리했다. 이력에서 높은 점수를 받은 문장이 반복해서 등장하므로, 초기 후보와 샘플링 온도는 이후 탐색 방향에도 영향을 준다. [§5.3, Figs. 7–10](https://arxiv.org/html/2309.03409v3#S5.SS3)\n\n## 실험과 수치\n\n| 측정 항목 | 결과 | 평가 설정 및 논문 위치 |\n| --- | --- | --- |\n| GSM8K 테스트 정확도 | **80.2%** 대 71.8%, +8.4%p | PaLM 2-L 채점, PaLM 2-L-IT 최적화, 수작업 단계별 추론 지시와 비교. 학습 문제 7,473개 중 3.5%로 탐색, 테스트 1,319개, §5.1–5.2 Table 4 |\n| GSM8K 테스트 정확도, 다른 채점 모델 | 68.5% 대 65.6%, +2.9%p | text-bison 최적화·채점 조합과 표에서 가장 높은 해당 모델의 수작업 기준. 최적화 지시는 질문 뒤, 수작업 지시는 질문 앞, §5.2.1 Table 4 |\n| BBH 개선 과제 수 | 19/23과 15/23 | PaLM 2-L 및 text-bison 채점 모델 순. PaLM 2-L-IT 최적화, 수작업 단계별 추론 지시보다 5%p 초과 개선한 과제 수. 과제마다 20% 학습, 80% 테스트, §5.2.2 Fig. 5 및 Appendix E Table 7 |\n| TSP 최적해 도달 | 정점 10개에서 GPT-4·GPT-3.5-turbo·text-bison 각 5/5. 정점 50개에서는 전부 0/5 | 크기별 무작위 5문제, 정확해는 Gurobi 결과. 정점 50개의 평균 최적성 격차는 GPT-4 11.0%, 최원거리 삽입 휴리스틱 9.8%, §3.2 Table 3 |\n| 합성 1차원 선형 회귀 탐색 | 평균 4.0회와 50.4회 | GPT-4 예시. 무작위 시작 5쌍, 합성 데이터 50점, 각각 초기 범위 안의 사례와 멀리 있는 사례에서의 평균 반복 수, §3.1 Table 2 |\n\n출처는 [수학 최적화 실험](https://arxiv.org/html/2309.03409v3#S3)과 [프롬프트 최적화 실험](https://arxiv.org/html/2309.03409v3#S5)이다.\n\n## 한계와 주의\n\n- **저자가 밝힌 한계.** 문제가 크면 후보·조건을 문맥에 담기 어렵고 목적값이 불규칙하면 개선 방향을 잃기도 한다. 학습 오답을 보여주는 방식은 무작위 예시를 보여주는 방식에 비해 개선하지 못했다. 일부 BBH 과제에서 학습과 테스트 정확도의 격차도 컸다. [§3.2, §5.4 및 §7](https://arxiv.org/html/2309.03409v3#S7)\n- **읽으면서 보인 한계.** Table 4는 각 조합에서 테스트 정확도가 가장 높은 지시문을 보여준다. 표의 최고 수치는 탐색 전에 최종 지시문 하나를 고정한 배포 성능과 구분해서 읽어야 한다. 조사 문서의 외부 평가기라는 표기는 적절하며, 프롬프트 실험의 평가기는 채점용 모델의 답 생성과 정답 비교를 함께 포함한다. [§4.1–5.2](https://arxiv.org/html/2309.03409v3#S4)\n\n## arc-engine 에 주는 시사점\n\n녹화 → timeline → `workflow.json` → 확인 게이트 재생을 여러 단계 후보를 오프라인으로 비교하는 데 활용할 수 있다. 예를 들면 근거 프레임이 있는 단계에 대해 탐색 영역 후보, CV 점수, OCR 확인 여부, 기대 화면 충족 여부를 함께 기록하고, 다음 제안을 요청할 때 근거가 있는 이력만 요약한다. 평가에 쓰지 않았던 프레임에서 최종 후보를 다시 시험하면 같은 화면에서만 맞는 후보를 가려낼 수 있다.\n\n회차별 언어 모델 호출은 후보를 비교하는 오프라인 반복에 해당한다. 라이브 단계에서 좌표는 결정적 단계 → 모호할 때만 VLM 1회 → CV 확정 → OCR 확인 순서로 검증한다. 결과 불일치는 화면을 새로 관찰하는 신호이며, 같은 클릭을 계속 발송할 근거가 되지 않는다.\n\n## 확인하지 못한 것\n\n없음.\n"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+const IS_INDEX = false;
+const md = JSON.parse(document.getElementById('src').textContent);
+const doc = document.getElementById('doc');
+// 수치 범위의 ~ 가 취소선으로 바뀌지 않게 del 태그를 되돌린다
+doc.innerHTML = marked.parse(md, { gfm: true }).replace(/<\/?del>/g, '~');
+
+// 문서 간 링크를 html 로 돌린다
+doc.querySelectorAll('a[href]').forEach(a => {
+  const h = a.getAttribute('href');
+  if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
+  if (/\.md(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/README\.md/, 'index.md').replace(/\.md/, '.html'));
+});
+
+// 표: 가로 스크롤 상자, 첫 표(논문 정보)는 meta
+doc.querySelectorAll('table').forEach((t, i) => {
+  const w = document.createElement('div'); w.className = 'tbl';
+  if (!IS_INDEX && i === 0) w.classList.add('meta');
+  t.replaceWith(w); w.appendChild(t);
+});
+
+// h2 단위로 section 을 만들고 목차를 만든다
+const toc = document.getElementById('toc');
+if (!IS_INDEX) toc.insertAdjacentHTML('beforeend', '<a class="home" href="index.html">&larr; 논문 목록</a>');
+let n = 0;
+[...doc.querySelectorAll('h2')].forEach(h => {
+  const sec = document.createElement('section');
+  sec.id = 's' + (++n);
+  const title = h.textContent.trim();
+  if (title === '한 줄 요약') sec.className = 'lead';
+  if (title === '확인하지 못한 것' || title === '검증 상태') sec.className = 'caution';
+  h.before(sec);
+  let el = h;
+  while (el && !(el !== h && el.tagName === 'H2')) { const nx = el.nextSibling; sec.appendChild(el); el = nx; }
+  toc.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${title}</a>`);
+  sec.querySelectorAll('h3').forEach(h3 => {
+    h3.id = 's' + (++n);
+    toc.insertAdjacentHTML('beforeend', `<a class="sub" href="#${h3.id}">${h3.textContent.trim()}</a>`);
+  });
+});
+
+// 색인: 문서 표를 카드로 바꾼다
+if (IS_INDEX) {
+  doc.querySelectorAll('.tbl').forEach(w => {
+    const rows = [...w.querySelectorAll('tbody tr')];
+    if (!rows.length || !rows.every(r => r.querySelector('td a[href$=".html"]'))) return;
+    const cards = document.createElement('div'); cards.className = 'cards';
+    rows.forEach(r => {
+      const [a, paper, key] = r.children;
+      const link = a.querySelector('a');
+      cards.insertAdjacentHTML('beforeend',
+        `<a class="card" href="${link.getAttribute('href')}"><b>${paper.textContent.replace(/\s*\(.*\)$/, '')}</b><em>${(paper.textContent.match(/\((.*)\)$/) || ['', ''])[1]}</em><span>${key.innerHTML}</span></a>`);
+    });
+    w.replaceWith(cards);
+  });
+}
+
+// Mermaid 를 그림으로
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true, htmlLabels: true } });
+let k = 0;
+doc.querySelectorAll('pre > code.language-mermaid').forEach(c => {
+  const fig = document.createElement('figure'); fig.className = 'dia';
+  fig.innerHTML = `<figcaption>그림 ${++k}</figcaption><div class="mermaid"></div>`;
+  fig.querySelector('.mermaid').textContent = c.textContent;
+  c.parentElement.replaceWith(fig);
+});
+mermaid.run({ querySelector: '.mermaid' }).catch(e => console.error('[ERROR] mermaid', e));
+
+// 읽는 위치를 목차에 표시
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+doc.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
